@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trilha dos Sons - Ortografia AEE</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .game-container {
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            padding: 30px;
+            max-width: 550px;
+            width: 100%;
+            text-align: center;
+            border: 4px solid #4a90e2;
+        }
+
+        h1 {
+            color: #4a90e2;
+            font-size: 24px;
+            margin: 0 0 5px 0;
+            text-transform: uppercase;
+        }
+
+        .level-indicator {
+            font-size: 14px;
+            font-weight: bold;
+            color: #718096;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            background-color: #e2e8f0;
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .image-box {
+            width: 150px;
+            height: 150px;
+            background-color: #e2e8f0;
+            margin: 0 auto 20px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            box-shadow: inset 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .word-display {
+            font-size: 36px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+
+        .blank {
+            color: #e53e3e;
+            border-bottom: 4px solid #e53e3e;
+            padding: 0 5px;
+            display: inline-block;
+            min-width: 40px;
+        }
+
+        .options-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap; /* Garante que os botões se ajustem se faltar espaço */
+        }
+
+        .btn-option {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 15px 30px;
+            font-size: 26px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            min-width: 90px;
+        }
+
+        .btn-option:active {
+            transform: scale(0.95);
+        }
+
+        .feedback-box {
+            min-height: 100px;
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .feedback-status {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .hint-text {
+            font-size: 16px;
+            color: #4a5568;
+            line-height: 1.4;
+            background-color: #edf2f7;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border-left: 4px solid #e53e3e;
+            display: none;
+        }
+
+        .success { color: #38a169; }
+        .error { color: #e53e3e; }
+
+        .word-complete {
+            color: #38a169;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>Trilha dos Sons</h1>
+        <div id="levelIndicator" class="level-indicator">Nível 1 - C ou Ç</div>
+        
+        <!-- Caixa de Imagem -->
+        <div id="imageBox" class="image-box"></div>
+        
+        <!-- Palavra com a lacuna -->
+        <div id="wordDisplay" class="word-display"></div>
+
+        <!-- Opções de resposta (Todas as letras aparecem como opções para desafiar o aluno) -->
+        <div class="options-container" id="optionsContainer">
+            <button class="btn-option" onclick="checkAnswer('C')">C</button>
+            <button class="btn-option" onclick="checkAnswer('Ç')">Ç</button>
+            <button class="btn-option" onclick="checkAnswer('SS')">SS</button>
+            <button class="btn-option" onclick="checkAnswer('SC')">SC</button>
+        </div>
+
+        <!-- Caixa de Feedback e Dicas -->
+        <div class="feedback-box">
+            <div id="feedbackStatus" class="feedback-status"></div>
+            <div id="hintText" class="hint-text"></div>
+        </div>
+    </div>
+
+    <script>
+        // Banco de dados completo com todos os níveis pedidos (C, Ç, SS, SC)
+        const levels = [
+            // FASES DO C e Ç
+            { 
+                group: "Mundo do C e Ç",
+                emoji: "🤡", 
+                wordBefore: "PALHA", 
+                wordAfter: "O", 
+                correct: "Ç", 
+                completeWord: "PALHAÇO",
+                hint: "Dica: A letra vem antes do 'O'. Usamos a cedilha (Ç) para dar som de 'S' antes das vogais A, O e U!" 
+            },
+            { 
+                group: "Mundo do C e Ç",
+                emoji: "🥕", 
+                wordBefore: "", 
+                wordAfter: "ENOURA", 
+                correct: "C", 
+                completeWord: "CENOURA",
+                hint: "Dica: A palavra começa com som de 'S' antes da letra 'E'. Nunca começamos palavras com Ç em português!" 
+            },
+            { 
+                group: "Mundo do C e Ç",
+                emoji: "🍎", 
+                wordBefore: "MA", 
+                wordAfter: "Ã", 
+                correct: "Ç", 
+                completeWord: "MAÇÃ",
+                hint: "Dica: O som de 'S' está antes da vogal 'A'. Usamos o Ç para fazer esse som forte antes de A, O e U!" 
+            },
+            { 
+                group: "Mundo do C e Ç",
+                emoji: "📱", 
+                wordBefore: "", 
+                wordAfter: "ELULAR", 
+                correct: "C", 
+                completeWord: "CELULAR",
+                hint: "Dica: Está no início da palavra antes do 'E'. Lembra da regra de ouro: Nenhuma palavra começa com Ç!" 
+            },
+            // FASES DO SS
+            { 
+                group: "Mundo do SS",
+                emoji: "🧹", 
+                wordBefore: "VA", 
+                wordAfter: "OURA", 
+                correct: "SS", 
+                completeWord: "VASSOURA",
+                hint: "Dica: O som de 'S' está no meio de duas vogais (A e O). Se usarmos um 'S' sozinho, ele fica com som de 'Z' (Vazoura). Para o som ficar forte, precisamos de SS!" 
+            },
+            { 
+                group: "Mundo do SS",
+                emoji: "🦴", 
+                wordBefore: "O", 
+                wordAfter: "O", 
+                correct: "SS", 
+                completeWord: "OSSO",
+                hint: "Dica: Está entre duas vogais 'O'. Para manter o som de 'S' forte no meio da palavra, usamos SS!" 
+            },
+            // FASES DO SC
+            { 
+                group: "Mundo do SC",
+                emoji: "🏊", 
+                wordBefore: "PI", 
+                wordAfter: "INA", 
+                correct: "SC", 
+                completeWord: "PISCINA",
+                hint: "Dica: Essa palavra usa um par de letras especial (dígrafo) muito comum em palavras como 'nascer' e 'crescer'. É o SC!" 
+            },
+            { 
+                group: "Mundo do SC",
+                emoji: "📈", 
+                wordBefore: "CRE", 
+                wordAfter: "ER", 
+                correct: "SC", 
+                completeWord: "CRESCER",
+                hint: "Dica: Palavras que indicam evolução ou ações físicas como 'nascer', 'descer' e 'crescer' usam a combinação SC!" 
+            }
+        ];
+
+        let currentLevel = 0;
+
+        function loadLevel() {
+            const level = levels[currentLevel];
+            
+            // Atualiza o indicador de qual mundo o aluno está jogando
+            document.getElementById('levelIndicator').innerText = level.group + ` (${currentLevel + 1}/${levels.length})`;
+            document.getElementById('imageBox').innerText = level.emoji;
+            
+            // Monta a palavra com o espaço em branco estruturado
+            document.getElementById('wordDisplay').innerHTML = 
+                `${level.wordBefore}<span class="blank">?</span>${level.wordAfter}`;
+            
+            // Limpa mensagens anteriores
+            document.getElementById('feedbackStatus').innerText = "";
+            const hintElement = document.getElementById('hintText');
+            hintElement.innerText = "";
+            hintElement.style.display = "none";
+        }
+
+        function checkAnswer(selectedLetter) {
+            const level = levels[currentLevel];
+            const statusElement = document.getElementById('feedbackStatus');
+            const hintElement = document.getElementById('hintText');
+
+            if (selectedLetter === level.correct) {
+                statusElement.className = "feedback-status success";
+                statusElement.innerText = "Muito bem! Você acertou! 🎉";
+                hintElement.style.display = "none";
+                
+                document.getElementById('wordDisplay').innerHTML = 
+                    `<span class="word-complete">${level.completeWord}</span>`;
+
+                setTimeout(() => {
+                    currentLevel++;
+                    if (currentLevel < levels.length) {
+                        loadLevel();
+                    } else {
+                        // Fim de todas as fases
+                        document.getElementById('levelIndicator').style.display = 'none';
+                        document.getElementById('imageBox').innerText = "🏆";
+                        document.getElementById('wordDisplay').innerText = "PARABÉNS!";
+                        statusElement.className = "feedback-status success";
+                        statusElement.innerText = "Você dominou a Trilha da Ortografia completa!";
+                        document.getElementById('optionsContainer').style.display = 'none';
+                    }
+                }, 2500);
+
+            } else {
+                statusElement.className = "feedback-status error";
+                statusElement.innerText = "Tente outra vez! Olhe a dica abaixo: 👇";
+                
+                hintElement.innerText = level.hint;
+                hintElement.style.display = "block";
+            }
+        }
+
+        window.onload = loadLevel;
+    </script>
+
+</body>
+</html>
