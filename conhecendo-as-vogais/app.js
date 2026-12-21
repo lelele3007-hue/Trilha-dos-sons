@@ -36,7 +36,9 @@ passos.push({tipo:"parabens"});
 let indice = Math.min(Number(localStorage.getItem("vogais-passo")||0), passos.length-1);
 let estrelas = Number(localStorage.getItem("vogais-estrelas")||0);
 let somLigado = localStorage.getItem("vogais-som") !== "desligado";
-let falaAtual = "";
+let falaAtualId = null;
+let audioAtual = null;
+let falaToken = 0;
 let respondeu = false;
 let audioCtx = null;
 function garantirAudio(){
@@ -92,23 +94,27 @@ function desenho(nome){
   return `<svg class="desenho" viewBox="0 0 320 260" role="img" aria-label="Desenho de ${nome}">${base[nome]||base.estrela}</svg>`;
 }
 
-function falar(texto){
-  falaAtual = texto;
-  if(!somLigado || !("speechSynthesis" in window)) return;
-  speechSynthesis.cancel();
-  const partes = texto.split("|").map(s=>s.trim()).filter(Boolean);
-  const vozes = speechSynthesis.getVoices();
-  const voz = vozes.find(v=>v.lang && v.lang.toLowerCase().startsWith("pt-br") && /female|maria|luciana|francisca|camila|vitoria/i.test(v.name))
-    || vozes.find(v=>v.lang && v.lang.toLowerCase().startsWith("pt-br"))
-    || vozes.find(v=>v.lang && v.lang.toLowerCase().startsWith("pt"));
-  partes.forEach(parte=>{
-    const u = new SpeechSynthesisUtterance(parte);
-    u.lang = "pt-BR"; u.rate = 0.72; u.pitch = 1.08;
-    if(voz) u.voice = voz;
-    speechSynthesis.speak(u);
-  });
+function pararFala(){
+  falaToken++;
+  if(audioAtual){ try{ audioAtual.pause(); audioAtual.currentTime = 0; }catch(e){} audioAtual = null; }
+  if("speechSynthesis" in window) speechSynthesis.cancel();
 }
-if("speechSynthesis" in window) speechSynthesis.onvoiceschanged = ()=>{};
+// Toca o MP3 gravado pelo professor (audios/<id>.mp3).
+// Se o arquivo ainda não existir, fica em silêncio — nunca usa a voz robótica do aparelho.
+// Uma fala por vez: avançar/voltar/ouvir de novo cancela a anterior, sem fila nem repetição.
+function falar(id){
+  pararFala();
+  falaAtualId = id || null;
+  if(!somLigado || !id) return;
+  const token = falaToken;
+  const a = new Audio("audios/" + id + ".mp3");
+  audioAtual = a;
+  a.preload = "auto";
+  a.onended = ()=>{ if(token===falaToken) audioAtual = null; };
+  a.onerror = ()=>{ if(token===falaToken) audioAtual = null; };
+  const promessa = a.play();
+  if(promessa) promessa.catch(()=>{ if(token===falaToken) audioAtual = null; });
+}
 
 function palavraDestacada(palavra, letra){
   const i = palavra.toLowerCase().indexOf(letra.toLowerCase());
@@ -123,7 +129,7 @@ function atualizarProgresso(passo){
   document.getElementById("barraFill").style.width = ((indice+1)/passos.length*100)+"%";
   const atual = passo.vogal !== undefined ? passo.vogal : (passo.tipo==="inicio" ? -1 : 5);
   document.getElementById("progressoTexto").textContent =
-    passo.tipo==="inicio" ? "Vamos conhecer as vogais!" :
+    passo.tipo==="inicio" ? "Conhecendo as Vogais" :
     passo.vogal !== undefined ? `Vogal ${passo.vogal+1} de 5 • Letra ${VOGAIS[passo.vogal].letra}` :
     "Revisão das vogais";
   document.getElementById("vogaisProgresso").innerHTML = VOGAIS.map((v,i)=>
@@ -136,7 +142,7 @@ function atualizarProgresso(passo){
 function opcoesHTML(opcoes, certa){
   return `<div class="opcoes">${opcoes.map(o=>`<button type="button" class="opcao" data-opcao="${o}" data-certa="${o===certa}">${o}</button>`).join("")}</div><div class="feedback" id="feedback"></div>`;
 }
-function ligarQuiz(certa, falaCerta){
+function ligarQuiz(certa){
   respondeu = false;
   avancarBtn.disabled = true;
   cartao.querySelectorAll(".opcao").forEach(btn=>btn.addEventListener("click",()=>{
@@ -146,11 +152,11 @@ function ligarQuiz(certa, falaCerta){
       if(!respondeu){ estrelas++; localStorage.setItem("vogais-estrelas",String(estrelas)); }
       respondeu = true; avancarBtn.disabled = false;
       somAcerto(); fb.textContent = `Muito bem! Você ganhou uma estrela! ⭐ Total: ${estrelas}`;
-      falar(falaCerta+" | Muito bem! Você ganhou uma estrela!");
+      falar("feedback-certa");
     }else{
       btn.classList.add("errada");
       somQuase(); fb.textContent = "Quase! Olhe a primeira letrinha e tente de novo. Você consegue!";
-      falar("Quase! Tente de novo. Você consegue!");
+      falar("feedback-quase");
     }
   }));
 }
@@ -165,58 +171,58 @@ function mostrar(){
       <div class="letras-todas">${VOGAIS.map(v=>`<span style="color:${v.cor}">${v.letra}</span>`).join("")}</div>
       <p class="sub">Vamos aprender uma vogal de cada vez,<br>com desenhos, palavras e brincadeiras!</p>
       <p class="estrelas" aria-label="Estrelas ganhas">${"⭐".repeat(Math.min(estrelas,10))}</p>`;
-    fala = "Conhecendo as vogais! | A, E, I, O, U. | Vamos aprender brincando!";
+    fala = "inicio";
   }else if(passo.tipo==="pergunta"){
     const v=VOGAIS[passo.vogal];
     html = `<p class="sub">Prepare os olhinhos e os ouvidinhos...</p>
       <h2 class="pergunta">Qual é a ${ordinais[passo.vogal]} vogal?</h2>
       <div class="letra-gigante" style="color:${v.cor}">?</div>
       <p class="sub">Toque em Avançar para descobrir!</p>`;
-    fala = `Qual é a ${ordinais[passo.vogal]} vogal?`;
+    fala = "pergunta-" + v.letra.toLowerCase();
   }else if(passo.tipo==="letra"){
     const v=VOGAIS[passo.vogal];
     html = `<p class="sub">${passo.vez===1?`A ${ordinais[passo.vogal]} vogal é...`:"Olhe de novo! A letrinha é..."}</p>
       <div class="letra-gigante" style="color:${v.cor}">${v.letra}</div>
       <p class="palavra" style="color:${v.cor}">${v.letra}</p>`;
-    fala = `${v.letra}! | ${v.letra}!`; if(audioCtx) somLetra();
+    fala = "letra-" + v.letra.toLowerCase(); if(audioCtx) somLetra();
   }else if(passo.tipo==="exemplo"){
     const v=VOGAIS[passo.vogal], ex=v.exemplos[passo.exemplo];
     html = `<div class="letra-media" style="color:${v.cor}">${v.letra}</div>
       ${desenho(ex.desenho)}
       <p class="palavra" style="color:${v.cor}">${palavraDestacada(ex.palavra,v.letra)}</p>
       <p class="sub">${v.letra} de ${ex.palavra}!</p>`;
-    fala = `${v.letra}... | ${ex.palavra}! | ${v.letra} de ${ex.palavra}!`;
+    fala = "exemplo-" + ex.desenho;
   }else if(passo.tipo==="dentro"){
     const v=VOGAIS[passo.vogal];
     html = `<h2 class="pergunta">Onde o <span style="color:${v.cor}">${v.letra}</span> aparece?</h2>
       <p class="sub">A vogal ${v.letra} também mora dentro das palavras.<br>Olhe a letrinha colorida!</p>
       <div class="dentro">${v.dentro.map(p=>`<div>${dentroPalavra(p,v.letra,v.cor)}</div>`).join("")}</div>`;
-    fala = `Onde o ${v.letra} aparece? | ${v.dentro.join(", ")}. | Você achou o ${v.letra} nas palavras?`;
+    fala = "dentro-" + v.letra.toLowerCase();
   }else if(passo.tipo==="quiz"){
     const v=VOGAIS[passo.vogal];
     html = `<div class="letra-media" style="color:${v.cor}">${v.letra}</div>
       <h2 class="pergunta">${v.quiz.pergunta}</h2>
       ${opcoesHTML(v.quiz.opcoes,v.quiz.certa)}`;
-    fala = v.quiz.pergunta;
-    cartao.innerHTML = html; falar(fala); ligarQuiz(v.quiz.certa, `Isso! ${v.letra} de ${v.quiz.certa}!`); return;
+    fala = "quiz-" + v.letra.toLowerCase();
+    cartao.innerHTML = html; falar(fala); ligarQuiz(v.quiz.certa); return;
   }else if(passo.tipo==="revisao"){
     html = `<h2 class="titulo">Agora todas juntas!</h2>
       <div class="letras-todas">${VOGAIS.map(v=>`<span style="color:${v.cor}">${v.letra}</span>`).join("")}</div>
       <p class="sub">A, E, I, O, U!<br>Essas são as cinco vogais!</p>
       ${desenho("estrela")}`;
-    fala = "Agora todas juntas! | A! E! I! O! U! | Essas são as cinco vogais!";
+    fala = "revisao";
   }else if(passo.tipo==="quizFinal"){
     html = `<h2 class="pergunta">Última brincadeira!<br>Qual é a vogal da palavra Uva?</h2>
       ${opcoesHTML(["A","U","E"],"U")}`;
-    fala = "Última brincadeira! Qual é a vogal da palavra Uva?";
-    cartao.innerHTML = html; falar(fala); ligarQuiz("U","Isso! U de Uva!"); return;
+    fala = "quiz-final";
+    cartao.innerHTML = html; falar(fala); ligarQuiz("U"); return;
   }else if(passo.tipo==="parabens"){
     html = `<div class="confete"></div><h2 class="titulo">Parabéns! 🎉</h2>
       ${desenho("estrela")}
       <p class="sub">Você conheceu as vogais<br><strong>A, E, I, O e U!</strong></p>
       <p class="estrelas">${"⭐".repeat(Math.max(1,Math.min(estrelas,10)))}</p>
       <p class="sub">Você ganhou ${estrelas} ${estrelas===1?"estrela":"estrelas"}!</p>`;
-    fala = "Parabéns! Você conheceu as vogais: A, E, I, O e U!"; if(audioCtx) somFanfarra();
+    fala = "parabens"; if(audioCtx) somFanfarra();
   }
   cartao.innerHTML = html;
   falar(fala);
@@ -228,7 +234,7 @@ avancarBtn.addEventListener("click",()=>{ somPop();
   else indice++;
   mostrar();
 });
-ouvirBtn.addEventListener("click",()=>{ somPop(); falar(falaAtual); });
+ouvirBtn.addEventListener("click",()=>{ somPop(); falar(falaAtualId); });
 function atualizarSom(){
   somBtn.textContent = somLigado ? "🔊 Som ligado" : "🔇 Som desligado";
   somBtn.setAttribute("aria-pressed", String(somLigado));
@@ -236,8 +242,8 @@ function atualizarSom(){
 }
 somBtn.addEventListener("click",()=>{
   somLigado=!somLigado; atualizarSom();
-  if(!somLigado && "speechSynthesis" in window) speechSynthesis.cancel();
-  else falar(falaAtual);
+  if(!somLigado) pararFala();
+  else falar(falaAtualId);
 });
 atualizarSom();
 mostrar();
