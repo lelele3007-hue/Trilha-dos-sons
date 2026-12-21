@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conhecendo as Vogais — Escola Saber</title>
+<meta name="description" content="Aplicativo educativo em português do Brasil para conhecer as vogais A, E, I, O e U passo a passo, com voz, exemplos e atividades.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="flags" aria-hidden="true"></div>
+<header class="topo">
+  <div class="marca"><span class="livro" aria-hidden="true">📚</span><div><strong>Escola Saber</strong><small>Prof. Leandro Gustavo</small></div></div>
+  <button id="somBtn" class="som" type="button" aria-pressed="true">🔊 Som ligado</button>
+</header>
+<main class="palco">
+  <div class="progresso" aria-label="Progresso da atividade">
+    <div id="progressoTexto">Vamos começar!</div>
+    <div class="barra"><div id="barraFill"></div></div>
+    <div id="vogaisProgresso" class="vogais-progresso" aria-hidden="true"></div>
+  </div>
+  <section id="cartao" class="cartao" aria-live="polite"></section>
+  <nav class="controles" aria-label="Controles da atividade">
+    <button id="voltarBtn" class="btn secundario" type="button">⬅ Voltar</button>
+    <button id="ouvirBtn" class="btn ouvir" type="button">🔊 Ouvir de novo</button>
+    <button id="avancarBtn" class="btn principal" type="button">Avançar ➡</button>
+  </nav>
+  <p class="rodape">Feito com carinho para aprender brincando • Português do Brasil</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
