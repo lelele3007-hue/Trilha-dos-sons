@@ -97,9 +97,8 @@ function desenho(nome){
 function pararFala(){
   falaToken++;
   if(audioAtual){ try{ audioAtual.pause(); audioAtual.currentTime = 0; }catch(e){} audioAtual = null; }
-  if("speechSynthesis" in window) speechSynthesis.cancel();
 }
-// Toca o MP3 gravado pelo professor (audios/<id>.mp3).
+// Toca a fala gravada pelo professor (embutida em audios.js; reserva: audios/<id>.mp3).
 // Se o arquivo ainda não existir, fica em silêncio — nunca usa a voz robótica do aparelho.
 // Uma fala por vez: avançar/voltar/ouvir de novo cancela a anterior, sem fila nem repetição.
 function falar(id){
@@ -107,7 +106,8 @@ function falar(id){
   falaAtualId = id || null;
   if(!somLigado || !id) return;
   const token = falaToken;
-  const a = new Audio("audios/" + id + ".mp3");
+  const fonte = (window.AUDIOS_VOGAIS && window.AUDIOS_VOGAIS[id]) || ("audios/" + id + ".mp3");
+  const a = new Audio(fonte);
   audioAtual = a;
   a.preload = "auto";
   a.onended = ()=>{ if(token===falaToken) audioAtual = null; };
