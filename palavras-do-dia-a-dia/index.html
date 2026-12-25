@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palavras do Dia a Dia — Escola Saber</title>
+<meta name="description" content="Leitura para jovens e adultos: palavras do mercado, do ônibus, do trabalho, da saúde e da vida real. Escola Saber — Professor Leandro Gustavo.">
+<style>
+:root{--teal:#0b5e57;--teal2:#0e7c72;--dark:#123332;--yellow:#ffc61a;--cream:#fff8ec;--paper:#fffdf7;--ink:#1c2b2a;--line:#d9e6e2;--ok:#137333;--bad:#b3261e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--cream);color:var(--ink);font-size:19px;line-height:1.5}
+header{background:linear-gradient(135deg,var(--dark),var(--teal));color:#fff;padding:22px 18px 18px;text-align:center;border-bottom:6px solid var(--yellow)}
+header .brand{letter-spacing:3px;font-weight:800;color:var(--yellow);font-size:15px;text-transform:uppercase}
+header h1{margin:4px 0 2px;font-size:clamp(30px,7vw,44px);line-height:1.1}
+header p{margin:4px auto 0;max-width:560px;font-size:18px;color:#eaf6f3}
+.progress{max-width:760px;margin:14px auto 0;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:10px 14px;font-weight:700}
+main{max-width:820px;margin:0 auto;padding:18px 14px 90px}
+.hero{border-radius:20px;overflow:hidden;box-shadow:0 10px 28px rgba(18,51,50,.20);margin-bottom:18px;background:#dcebe7;aspect-ratio:4/3;max-height:380px;width:100%}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.chalk{background:linear-gradient(160deg,#175c3a,#0f3d27);color:#fff;border:8px solid #8a5a33;border-radius:16px;padding:20px 18px;margin-bottom:20px;box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.chalk h2{margin:0 0 6px;font-size:26px}
+.chalk p{margin:0;font-size:19px;color:#f2fbf5}
+nav.tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+nav.tabs button{border:2px solid var(--teal);background:var(--paper);color:var(--dark);border-radius:16px;padding:16px 10px;font-size:19px;font-weight:800;cursor:pointer;min-height:74px}
+nav.tabs button small{display:block;font-weight:600;font-size:15px;color:#33514d;margin-top:2px}
+nav.tabs button.active{background:var(--teal);color:#fff}
+nav.tabs button.active small{color:#dff3ef}
+section{display:none}section.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+h2.sec{font-size:28px;margin:6px 0 4px;color:var(--dark)}
+p.lead{margin:0 0 16px;font-size:19px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.cat{border:2px solid var(--line);background:var(--paper);border-radius:16px;overflow:hidden;cursor:pointer;padding:0;text-align:left;font:inherit}
+.cat img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#dcebe7}
+.cat span{display:block;padding:10px 12px;font-weight:800;font-size:19px;color:var(--dark)}
+.cat.sel{border-color:var(--teal);box-shadow:0 0 0 3px var(--yellow)}
+.word{margin-top:18px;background:var(--paper);border:2px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 8px 22px rgba(18,51,50,.10)}
+.word img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#dcebe7}
+.word .body{padding:18px}
+.syl{font-size:clamp(34px,9vw,54px);font-weight:900;letter-spacing:1px;color:var(--teal);line-height:1.15;text-align:center}
+.syl b{color:#b8860b}
+.wname{text-align:center;font-size:24px;font-weight:800;margin-top:2px}
+.phrase{font-size:22px;text-align:center;margin:12px 0 4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.btn{border:0;border-radius:14px;padding:15px 22px;font-size:19px;font-weight:800;cursor:pointer;min-height:56px}
+.btn.primary{background:var(--teal);color:#fff}.btn.yellow{background:var(--yellow);color:#3a2c00}
+.btn.ghost{background:#e7f2ef;color:var(--dark);border:2px solid var(--teal)}
+.btn:disabled{opacity:.55}
+.dots{text-align:center;font-weight:700;margin-top:10px;color:#33514d}
+.note{border-radius:14px;padding:14px 16px;font-size:19px;margin-top:14px;display:none}
+.note.ok{display:block;background:#e3f4e5;border:2px solid var(--ok);color:#0d4d22}
+.note.try{display:block;background:#fff3d6;border:2px solid #b8860b;color:#5c4300}
+.recado{background:var(--paper);border:2px solid var(--line);border-radius:20px;overflow:hidden}
+.recado img{width:100%;aspect-ratio:16/8;object-fit:cover;display:block}
+.recado .body{padding:18px}
+.tag{display:inline-block;background:var(--yellow);color:#3a2c00;font-weight:900;border-radius:999px;padding:3px 14px;font-size:15px;letter-spacing:1px;text-transform:uppercase}
+.paper{background:#fffef8;border:2px dashed #b9a86a;border-radius:12px;padding:18px;font-size:24px;line-height:1.55;margin:14px 0;white-space:pre-line}
+.q{font-size:22px;font-weight:800;margin:10px 0}
+.opts{display:grid;gap:10px}
+.opts button{text-align:left;border:2px solid var(--teal);background:#fff;border-radius:14px;padding:15px 16px;font-size:20px;font-weight:700;cursor:pointer;color:var(--ink)}
+.opts button.right{background:#e3f4e5;border-color:var(--ok)}
+.opts button.wrong{background:#fdecea;border-color:var(--bad)}
+.bigword{font-size:clamp(38px,10vw,60px);font-weight:900;text-align:center;color:var(--teal);letter-spacing:2px}
+.bigword .blank{color:#b8860b;border-bottom:6px solid var(--yellow);padding:0 6px}
+form label{display:block;font-weight:800;font-size:20px;margin:16px 0 6px;color:var(--dark)}
+form input{width:100%;font-size:23px;padding:15px;border:2px solid #9dbdb6;border-radius:14px;background:#fff;color:var(--ink)}
+.ficha{margin-top:20px;background:#fff;border:2px solid var(--teal);border-radius:16px;padding:18px}
+.ficha h3{margin:0 0 10px;color:var(--teal);font-size:23px}
+.ficha div{font-size:21px;padding:7px 0;border-bottom:1px solid var(--line)}
+.ficha b{color:#33514d}
+.privacy{background:#e7f2ef;border-radius:14px;padding:14px 16px;font-size:18px;margin-top:14px}
+footer{max-width:820px;margin:0 auto;padding:0 18px 40px;font-size:15px;color:#33514d;text-align:center}
+.sound{position:fixed;right:14px;bottom:14px;z-index:5;background:var(--dark);color:#fff;border:2px solid var(--yellow);border-radius:999px;padding:12px 18px;font-weight:800;font-size:16px;cursor:pointer}
+@media(min-width:640px){nav.tabs{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Escola Saber · EJA</div>
+  <h1>Palavras do Dia a Dia</h1>
+  <p>Leitura da vida real, no seu ritmo e sem constrangimento.<br>Professor Leandro Gustavo · Ouro Branco, MG</p>
+  <div class="progress" id="progress">Você concluiu 0 atividades. Vamos começar?</div>
+</header>
+<main>
+  <div class="hero"><img id="heroImg" alt="Sala de aula com alunos adultos estudando"></div>
+  <div class="chalk">
+    <h2>✏️ Nossa sala de aula</h2>
+    <p>Aqui a gente lê o que aparece na vida: o mercado, o ônibus, o remédio, a conta, o documento. Um passo de cada vez — você já sabe muito da vida, agora vamos juntar isso com a leitura.</p>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button data-sec="palavras" class="active">📖 Palavras<small>do dia a dia</small></button>
+    <button data-sec="recados">📋 Leia o recado<small>bilhetes e avisos</small></button>
+    <button data-sec="complete">✍️ Complete<small>a palavra</small></button>
+    <button data-sec="dados">🪪 Seus dados<small>nome e endereço</small></button>
+  </nav>
+
+  <section id="sec-palavras" class="active">
+    <h2 class="sec">Palavras do dia a dia</h2>
+    <p class="lead">Escolha um lugar da vida e leia as palavras com a foto. Toque em <b>“Já li esta palavra”</b> quando conseguir ler sozinho.</p>
+    <div class="cats" id="cats"></div>
+    <div class="word" id="wordCard"></div>
+  </section>
+
+  <section id="sec-recados">
+    <h2 class="sec">Leia o recado</h2>
+    <p class="lead">Bilhetes, placas, avisos e mensagens como os que a gente encontra na rua e no trabalho. Leia com calma e responda.</p>
+    <div class="recado" id="recadoCard"></div>
+  </section>
+
+  <section id="sec-complete">
+    <h2 class="sec">Complete a palavra</h2>
+    <p class="lead">Falta uma sílaba. Olhe a foto, pense na palavra e escolha a sílaba certa.</p>
+    <div class="word" id="completeCard"></div>
+  </section>
+
+  <section id="sec-dados">
+    <h2 class="sec">Seus dados</h2>
+    <p class="lead">Pratique escrever seus dados, como numa ficha de cadastro. Escreva do seu jeito, sem pressa.</p>
+    <form id="dadosForm" autocomplete="off">
+      <label for="f-nome">Seu nome completo</label>
+      <input id="f-nome" type="text" placeholder="Ex.: Maria da Silva">
+      <label for="f-endereco">Seu endereço (rua e número)</label>
+      <input id="f-endereco" type="text" placeholder="Ex.: Rua das Flores, 123">
+      <label for="f-bairro">Bairro e cidade</label>
+      <input id="f-bairro" type="text" placeholder="Ex.: Campo Novo, Ouro Branco">
+      <label for="f-telefone">Seu telefone</label>
+      <input id="f-telefone" type="tel" inputmode="tel" placeholder="Ex.: (31) 99999-9999">
+      <label for="f-nascimento">Data de nascimento</label>
+      <input id="f-nascimento" type="text" inputmode="numeric" placeholder="Ex.: 15/03/1985">
+      <div class="row">
+        <button type="button" class="btn primary" id="verFicha">Ver minha ficha</button>
+        <button type="button" class="btn ghost" id="apagarDados">Apagar tudo</button>
+      </div>
+    </form>
+    <div class="ficha" id="ficha" style="display:none"></div>
+    <div class="privacy">🔒 <b>Sua privacidade:</b> o que você escrever aqui fica <b>só neste aparelho</b>. Nada é enviado para a internet nem guardado pela escola. Você pode apagar quando quiser no botão “Apagar tudo”.</div>
+  </section>
+</main>
+<footer>
+  Escola Saber · Professor Leandro Gustavo · Ouro Branco, MG<br>
+  Fotos reais de bancos gratuitos (Pexels e Unsplash), com licença livre para uso. Feito para alunos da EJA lerem com autonomia.
+</footer>
+<button class="sound" id="soundBtn">🔊 Som ligado</button>
+
+<script>
+const CATS=[
+ {id:'mercado',nome:'Mercado',capa:'mercado',palavras:[
+  {img:'mercado',p:'MERCADO',s:['MER','CA','DO'],f:'Vou ao mercado comprar comida.'},
+  {img:'arroz',p:'ARROZ',s:['AR','ROZ'],f:'O arroz está na prateleira.'},
+  {img:'feijao',p:'FEIJÃO',s:['FEI','JÃO'],f:'Hoje tem feijão no almoço.'},
+  {img:'leite',p:'LEITE',s:['LEI','TE'],f:'Comprei leite para o café.'}]},
+ {id:'transporte',nome:'Ônibus e rua',capa:'onibus',palavras:[
+  {img:'onibus',p:'ÔNIBUS',s:['Ô','NI','BUS'],f:'O ônibus passa às sete horas.'},
+  {img:'passagem',p:'PASSAGEM',s:['PAS','SA','GEM'],f:'Guarde a passagem até descer.'},
+  {img:'rua',p:'RUA',s:['RU','A'],f:'A escola fica nesta rua.'},
+  {img:'bicicleta',p:'BICICLETA',s:['BI','CI','CLE','TA'],f:'Ele vai ao trabalho de bicicleta.'}]},
+ {id:'trabalho',nome:'Trabalho',capa:'trabalho',palavras:[
+  {img:'trabalho',p:'TRABALHO',s:['TRA','BA','LHO'],f:'Meu trabalho começa cedo.'},
+  {img:'ferramenta',p:'FERRAMENTA',s:['FER','RA','MEN','TA'],f:'Guarde a ferramenta na caixa.'},
+  {img:'uniforme',p:'UNIFORME',s:['U','NI','FOR','ME'],f:'Vista o uniforme antes do serviço.'},
+  {img:'reuniao',p:'REUNIÃO',s:['REU','NI','ÃO'],f:'A reunião é na sexta-feira.'}]},
+ {id:'saude',nome:'Saúde',capa:'medico',palavras:[
+  {img:'remedio',p:'REMÉDIO',s:['RE','MÉ','DI','O'],f:'Tome o remédio depois do almoço.'},
+  {img:'medico',p:'MÉDICO',s:['MÉ','DI','CO'],f:'A consulta com o médico é amanhã.'},
+  {img:'farmacia',p:'FARMÁCIA',s:['FAR','MÁ','CI','A'],f:'A farmácia fica na esquina.'},
+  {img:'vacina',p:'VACINA',s:['VA','CI','NA'],f:'A vacina protege a saúde.'}]},
+ {id:'banco',nome:'Banco e dinheiro',capa:'dinheiro',palavras:[
+  {img:'dinheiro',p:'DINHEIRO',s:['DI','NHEI','RO'],f:'Guarde o dinheiro na carteira.'},
+  {img:'banco',p:'BANCO',s:['BAN','CO'],f:'O banco abre às dez horas.'},
+  {img:'cartao',p:'CARTÃO',s:['CAR','TÃO'],f:'Paguei a compra com o cartão.'},
+  {img:'conta',p:'CONTA',s:['CON','TA'],f:'A conta de luz vence dia dez.'}]},
+ {id:'documentos',nome:'Documentos',capa:'documento',palavras:[
+  {img:'documento',p:'DOCUMENTO',s:['DO','CU','MEN','TO'],f:'Leve um documento com foto.'},
+  {img:'carteira',p:'CARTEIRA',s:['CAR','TEI','RA'],f:'A carteira está no bolso.'},
+  {img:'assinatura',p:'ASSINATURA',s:['AS','SI','NA','TU','RA'],f:'Sua assinatura vai nesta linha.'},
+  {img:'certidao',p:'CERTIDÃO',s:['CER','TI','DÃO'],f:'A certidão fica guardada em casa.'}]},
+ {id:'casa',nome:'Casa',capa:'casa',palavras:[
+  {img:'casa',p:'CASA',s:['CA','SA'],f:'Minha casa fica no Campo Novo.'},
+  {img:'chave',p:'CHAVE',s:['CHA','VE'],f:'Não esqueça a chave da porta.'},
+  {img:'cozinha',p:'COZINHA',s:['CO','ZI','NHA'],f:'O café está na cozinha.'},
+  {img:'cama',p:'CAMA',s:['CA','MA'],f:'Hora de descansar na cama.'}]},
+ {id:'cidade',nome:'Cidade',capa:'praca',palavras:[
+  {img:'praca',p:'PRAÇA',s:['PRA','ÇA'],f:'A praça fica no centro da cidade.'},
+  {img:'escola',p:'ESCOLA',s:['ES','CO','LA'],f:'A escola é lugar de aprender.'},
+  {img:'feira',p:'FEIRA',s:['FEI','RA'],f:'Sábado tem feira na cidade.'},
+  {img:'correio',p:'CORREIO',s:['COR','REI','O'],f:'A carta chegou pelo correio.'}]}
+];
+const RECADOS=[
+ {cat:'saude',img:'farmacia',tag:'Aviso da farmácia',texto:'FARMÁCIA\nAberta todos os dias\ndas 8h às 22h',q:'Até que horas a farmácia fica aberta?',ops:['Até às 18h','Até às 22h','Até meia-noite'],certa:1,exp:'Isso mesmo: o aviso diz “das 8h às 22h”.'},
+ {cat:'transporte',img:'onibus',tag:'Placa do ônibus',texto:'ÔNIBUS — CENTRO\nSaída: 7h30\nNão esqueça o cartão',q:'Para onde vai este ônibus?',ops:['Para o centro','Para a roça','Para a escola'],certa:0,exp:'A placa diz “ÔNIBUS — CENTRO”.'},
+ {cat:'mercado',img:'mercado',tag:'Cartaz do mercado',texto:'OFERTA DA SEMANA\nArroz 5 kg — R$ 24,90\nFeijão 1 kg — R$ 8,50',q:'Quanto custa o arroz?',ops:['R$ 8,50','R$ 24,90','R$ 5,00'],certa:1,exp:'O cartaz diz: “Arroz 5 kg — R$ 24,90”.'},
+ {cat:'cidade',img:'escola',tag:'Bilhete da escola',texto:'Prezado aluno,\na aula de amanhã\ncomeça às 19h.\nTraga seu caderno.',q:'O que o aluno deve trazer?',ops:['O lanche','O caderno','O documento'],certa:1,exp:'O bilhete pede: “Traga seu caderno”.'},
+ {cat:'saude',img:'remedio',tag:'Rótulo do remédio',texto:'REMÉDIO\nTomar 1 comprimido\nde manhã e à noite',q:'Quantas vezes por dia tomar o remédio?',ops:['Uma vez','Duas vezes','Três vezes'],certa:1,exp:'De manhã e à noite: duas vezes por dia.'},
+ {cat:'banco',img:'conta',tag:'Conta de luz',texto:'CONTA DE LUZ\nVencimento: dia 10\nValor: R$ 96,40',q:'Em que dia a conta vence?',ops:['Dia 5','Dia 10','Dia 30'],certa:1,exp:'O papel diz “Vencimento: dia 10”.'},
+ {cat:'trabalho',img:'trabalho',tag:'Recado do trabalho',texto:'Atenção, equipe:\nreunião sexta-feira,\nàs 15h, na sala 2.',q:'Onde será a reunião?',ops:['Na sala 2','Na portaria','No refeitório'],certa:0,exp:'O recado diz “na sala 2”.'},
+ {cat:'cidade',img:'feira',tag:'Placa da feira',texto:'FEIRA LIVRE\nSábado, das 6h às 12h\nFrutas, verduras e queijo',q:'Em que dia tem feira?',ops:['Domingo','Quarta-feira','Sábado'],certa:2,exp:'A placa diz “FEIRA LIVRE — Sábado”.'}
+];
+window.IMAGENS=window.IMAGENS||{};
+const loaded={};
+function loadCat(id){return new Promise(res=>{if(loaded[id])return res();const s=document.createElement('script');s.src='imagens-'+id+'.js';s.onload=()=>{loaded[id]=1;res()};s.onerror=()=>res();document.head.appendChild(s)})}
+function imgSrc(slug){return window.IMAGENS[slug]||''}
+// som suave
+let soundOn=true,actx=null;
+function tone(f,t=0.12,type='sine',g=0.05){if(!soundOn)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),v=actx.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,actx.currentTime);v.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+t);o.connect(v).connect(actx.destination);o.start();o.stop(actx.currentTime+t)}catch(e){}}
+const sndClick=()=>tone(520,.07,'sine',.03),sndOk=()=>{tone(660,.14);setTimeout(()=>tone(880,.18),110)},sndTry=()=>tone(330,.15,'sine',.035);
+document.getElementById('soundBtn').onclick=e=>{soundOn=!soundOn;e.target.textContent=soundOn?'🔊 Som ligado':'🔇 Som desligado';if(soundOn)sndClick()};
+// progresso local
+let done=parseInt(localStorage.getItem('pdd-atividades')||'0',10);
+function addDone(n=1){done+=n;localStorage.setItem('pdd-atividades',done);renderProgress()}
+function renderProgress(){document.getElementById('progress').textContent=done===0?'Você concluiu 0 atividades. Vamos começar?':`Você concluiu ${done} ${done===1?'atividade':'atividades'}. Continue assim! 👏`}
+renderProgress();
+// abas
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{sndClick();document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id==='sec-'+b.dataset.sec));window.scrollTo({top:0,behavior:'smooth'})});
+// palavras
+let catAtual=CATS[0],idxPalavra=0;
+const catsEl=document.getElementById('cats');
+async function renderCats(){
+  catsEl.innerHTML='';
+  for(const c of CATS){
+    const b=document.createElement('button');b.className='cat'+(c===catAtual?' sel':'');
+    b.innerHTML=`<img alt="${c.nome}"><span>${c.nome}</span>`;
+    b.onclick=async()=>{sndClick();catAtual=c;idxPalavra=0;await loadCat(c.id);renderCats();renderPalavra()};
+    catsEl.appendChild(b);
+    loadCat(c.id).then(()=>{const im=b.querySelector('img');if(im)im.src=imgSrc(c.capa)});
+  }
+}
+function renderPalavra(){
+  const w=catAtual.palavras[idxPalavra],card=document.getElementById('wordCard');
+  const syl=w.s.map((s,i)=>i%2?`<b>${s}</b>`:s).join('-');
+  card.innerHTML=`<img src="${imgSrc(w.img)}" alt="Foto: ${w.p.toLowerCase()}">
+   <div class="body"><div class="syl">${syl}</div><div class="wname">${w.p}</div>
+   <p class="phrase">${w.f}</p>
+   <div class="row">
+     <button class="btn ghost" id="wPrev">← Anterior</button>
+     <button class="btn yellow" id="wRead">✓ Já li esta palavra</button>
+     <button class="btn primary" id="wNext">Próxima →</button>
+   </div><div class="dots">Palavra ${idxPalavra+1} de ${catAtual.palavras.length} · ${catAtual.nome}</div>
+   <div class="note" id="wNote"></div></div>`;
+  card.querySelector('#wPrev').onclick=()=>{sndClick();idxPalavra=(idxPalavra-1+catAtual.palavras.length)%catAtual.palavras.length;renderPalavra()};
+  card.querySelector('#wNext').onclick=()=>{sndClick();idxPalavra=(idxPalavra+1)%catAtual.palavras.length;renderPalavra()};
+  card.querySelector('#wRead').onclick=e=>{sndOk();addDone();const n=card.querySelector('#wNote');n.className='note ok';n.textContent=`Muito bem! Você leu “${w.p}”. Cada palavra lida é uma conquista.`;e.target.disabled=true};
+}
+// recados
+let idxRecado=0;
+async function renderRecado(){
+  const r=RECADOS[idxRecado];await loadCat(r.cat);
+  const card=document.getElementById('recadoCard');
+  card.innerHTML=`<img src="${imgSrc(r.img)}" alt="Foto ilustrativa">
+   <div class="body"><span class="tag">${r.tag}</span>
+   <div class="paper">${r.texto}</div>
+   <div class="q">${r.q}</div>
+   <div class="opts">${r.ops.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</div>
+   <div class="note" id="rNote"></div>
+   <div class="row"><button class="btn ghost" id="rPrev">← Anterior</button>
+   <button class="btn primary" id="rNext">Próximo recado →</button></div>
+   <div class="dots">Recado ${idxRecado+1} de ${RECADOS.length}</div></div>`;
+  let answered=false;
+  card.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i,note=card.querySelector('#rNote');
+    if(i===r.certa){b.classList.add('right');sndOk();note.className='note ok';note.textContent='✅ '+r.exp;if(!answered){answered=true;addDone()}}
+    else{b.classList.add('wrong');sndTry();note.className='note try';note.textContent='Quase! Leia o recado mais uma vez, com calma, e tente de novo. Você consegue.'}
+  });
+  card.querySelector('#rPrev').onclick=()=>{sndClick();idxRecado=(idxRecado-1+RECADOS.length)%RECADOS.length;renderRecado()};
+  card.querySelector('#rNext').onclick=()=>{sndClick();idxRecado=(idxRecado+1)%RECADOS.length;renderRecado()};
+}
+// complete
+const TODAS=CATS.flatMap(c=>c.palavras.map(w=>({...w,cat:c.id}))).filter(w=>w.s.length>=2);
+let compAtual=null;
+function shuffle(a){return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1])}
+async function renderComplete(){
+  compAtual=TODAS[Math.floor(Math.random()*TODAS.length)];
+  await loadCat(compAtual.cat);
+  const w=compAtual,miss=Math.floor(Math.random()*w.s.length),certa=w.s[miss];
+  const outras=shuffle(TODAS.flatMap(x=>x.s).filter(s=>s!==certa&&Math.abs(s.length-certa.length)<=1)).slice(0,2);
+  const ops=shuffle([certa,...outras]);
+  const shown=w.s.map((s,i)=>i===miss?'<span class="blank">___</span>':s).join('-');
+  const card=document.getElementById('completeCard');
+  card.innerHTML=`<img src="${imgSrc(w.img)}" alt="Foto para ajudar a descobrir a palavra">
+   <div class="body"><div class="bigword">${shown}</div>
+   <p class="phrase">Qual sílaba completa a palavra da foto?</p>
+   <div class="opts">${ops.map(o=>`<button data-v="${o}">${o}</button>`).join('')}</div>
+   <div class="note" id="cNote"></div>
+   <div class="row"><button class="btn primary" id="cNext">Outra palavra →</button></div></div>`;
+  let answered=false;
+  card.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
+    const note=card.querySelector('#cNote');
+    if(b.dataset.v===certa){b.classList.add('right');sndOk();note.className='note ok';note.textContent=`✅ Isso mesmo! A palavra é ${w.p} (${w.s.join('-')}). ${w.f}`;if(!answered){answered=true;addDone()}}
+    else{b.classList.add('wrong');sndTry();note.className='note try';note.textContent='Não foi essa, mas você está no caminho. Olhe a foto, fale a palavra em voz alta e tente outra sílaba.'}
+  });
+  card.querySelector('#cNext').onclick=()=>{sndClick();renderComplete()};
+}
+// dados (só no aparelho)
+const fields=['nome','endereco','bairro','telefone','nascimento'];
+fields.forEach(f=>{const el=document.getElementById('f-'+f);el.value=localStorage.getItem('pdd-'+f)||'';el.addEventListener('input',()=>localStorage.setItem('pdd-'+f,el.value))});
+document.getElementById('verFicha').onclick=()=>{
+  sndOk();const v=f=>document.getElementById('f-'+f).value.trim()||'—';
+  const ficha=document.getElementById('ficha');ficha.style.display='block';
+  ficha.innerHTML=`<h3>🪪 Minha ficha</h3>
+   <div><b>Nome:</b> ${v('nome')}</div><div><b>Endereço:</b> ${v('endereco')}</div>
+   <div><b>Bairro e cidade:</b> ${v('bairro')}</div><div><b>Telefone:</b> ${v('telefone')}</div>
+   <div><b>Nascimento:</b> ${v('nascimento')}</div>
+   <p style="margin:12px 0 0">Confira se está tudo certo. Se precisar, corrija acima e toque de novo em “Ver minha ficha”.</p>`;
+  addDone();
+};
+document.getElementById('apagarDados').onclick=()=>{
+  fields.forEach(f=>{localStorage.removeItem('pdd-'+f);document.getElementById('f-'+f).value=''});
+  document.getElementById('ficha').style.display='none';sndClick();
+};
+// início
+(async()=>{await loadCat('cidade');document.getElementById('heroImg').src=imgSrc('escola');
+ await loadCat(catAtual.id);renderCats();renderPalavra();renderRecado();renderComplete();})();
+</script>
+</body>
+</html>
