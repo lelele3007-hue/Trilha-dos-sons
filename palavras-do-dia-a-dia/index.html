@@ -97,7 +97,7 @@ footer{max-width:820px;margin:0 auto;padding:0 18px 40px;font-size:15px;color:#3
 
   <section id="sec-palavras" class="active">
     <h2 class="sec">Palavras do dia a dia</h2>
-    <p class="lead">Escolha um lugar da vida e leia as palavras com a foto. Toque em <b>“Já li esta palavra”</b> quando conseguir ler sozinho.</p>
+    <p class="lead">Escolha um lugar da vida e leia as palavras com a foto. <b>Toque no card da palavra para ouvir o professor Leandro falar</b> — assim você sabe o que vai ler. Toque em <b>“Já li esta palavra”</b> quando conseguir ler sozinho.</p>
     <div class="cats" id="cats"></div>
     <div class="word" id="wordCard"></div>
   </section>
@@ -139,7 +139,7 @@ footer{max-width:820px;margin:0 auto;padding:0 18px 40px;font-size:15px;color:#3
 </main>
 <footer>
   Escola Saber · Professor Leandro Gustavo · Ouro Branco, MG<br>
-  Fotos reais de bancos gratuitos (Pexels e Unsplash), com licença livre para uso. Feito para alunos da EJA lerem com autonomia.
+  Fotos reais de bancos gratuitos (Pexels e Unsplash), com licença livre para uso. Voz gravada do professor Leandro Gustavo. Feito para alunos da EJA lerem com autonomia.
 </footer>
 <button class="sound" id="soundBtn">🔊 Som ligado</button>
 
@@ -197,9 +197,20 @@ const RECADOS=[
  {cat:'cidade',img:'feira',tag:'Placa da feira',texto:'FEIRA LIVRE\nSábado, das 6h às 12h\nFrutas, verduras e queijo',q:'Em que dia tem feira?',ops:['Domingo','Quarta-feira','Sábado'],certa:2,exp:'A placa diz “FEIRA LIVRE — Sábado”.'}
 ];
 window.IMAGENS=window.IMAGENS||{};
-const loaded={};
+window.AUDIOS=window.AUDIOS||{};
+const loaded={},loadedAudio={};
 function loadCat(id){return new Promise(res=>{if(loaded[id])return res();const s=document.createElement('script');s.src='imagens-'+id+'.js';s.onload=()=>{loaded[id]=1;res()};s.onerror=()=>res();document.head.appendChild(s)})}
+function loadAudioCat(id){return new Promise(res=>{if(loadedAudio[id])return res();const s=document.createElement('script');s.src='audios-'+id+'.js';s.onload=()=>{loadedAudio[id]=1;res()};s.onerror=()=>res();document.head.appendChild(s)})}
 function imgSrc(slug){return window.IMAGENS[slug]||''}
+// voz gravada do professor Leandro (um áudio por vez)
+let vozAtual=null;
+async function ouvirPalavra(catId,slug){
+  await loadAudioCat(catId);
+  const src=window.AUDIOS[slug];if(!src)return;
+  if(vozAtual){vozAtual.pause();vozAtual.currentTime=0}
+  vozAtual=new Audio(src);
+  vozAtual.play().catch(()=>{});
+}
 // som suave
 let soundOn=true,actx=null;
 function tone(f,t=0.12,type='sine',g=0.05){if(!soundOn)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),v=actx.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,actx.currentTime);v.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+t);o.connect(v).connect(actx.destination);o.start();o.stop(actx.currentTime+t)}catch(e){}}
@@ -232,11 +243,17 @@ function renderPalavra(){
    <div class="body"><div class="syl">${syl}</div><div class="wname">${w.p}</div>
    <p class="phrase">${w.f}</p>
    <div class="row">
+     <button class="btn yellow" id="wListen">🔊 Ouvir a palavra</button>
+   </div>
+   <div class="row">
      <button class="btn ghost" id="wPrev">← Anterior</button>
      <button class="btn yellow" id="wRead">✓ Já li esta palavra</button>
      <button class="btn primary" id="wNext">Próxima →</button>
-   </div><div class="dots">Palavra ${idxPalavra+1} de ${catAtual.palavras.length} · ${catAtual.nome}</div>
+   </div><div class="dots">Palavra ${idxPalavra+1} de ${catAtual.palavras.length} · ${catAtual.nome} · toque no card para ouvir</div>
    <div class="note" id="wNote"></div></div>`;
+  card.style.cursor='pointer';
+  card.onclick=e=>{if(e.target.closest('button'))return;ouvirPalavra(catAtual.id,w.img)};
+  card.querySelector('#wListen').onclick=()=>ouvirPalavra(catAtual.id,w.img);
   card.querySelector('#wPrev').onclick=()=>{sndClick();idxPalavra=(idxPalavra-1+catAtual.palavras.length)%catAtual.palavras.length;renderPalavra()};
   card.querySelector('#wNext').onclick=()=>{sndClick();idxPalavra=(idxPalavra+1)%catAtual.palavras.length;renderPalavra()};
   card.querySelector('#wRead').onclick=e=>{sndOk();addDone();const n=card.querySelector('#wNote');n.className='note ok';n.textContent=`Muito bem! Você leu “${w.p}”. Cada palavra lida é uma conquista.`;e.target.disabled=true};
@@ -281,11 +298,13 @@ async function renderComplete(){
    <p class="phrase">Qual sílaba completa a palavra da foto?</p>
    <div class="opts">${ops.map(o=>`<button data-v="${o}">${o}</button>`).join('')}</div>
    <div class="note" id="cNote"></div>
-   <div class="row"><button class="btn primary" id="cNext">Outra palavra →</button></div></div>`;
+   <div class="row"><button class="btn yellow" id="cListen" style="display:none">🔊 Ouvir a palavra</button>
+   <button class="btn primary" id="cNext">Outra palavra →</button></div></div>`;
   let answered=false;
+  card.querySelector('#cListen').onclick=()=>ouvirPalavra(w.cat,w.img);
   card.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
     const note=card.querySelector('#cNote');
-    if(b.dataset.v===certa){b.classList.add('right');sndOk();note.className='note ok';note.textContent=`✅ Isso mesmo! A palavra é ${w.p} (${w.s.join('-')}). ${w.f}`;if(!answered){answered=true;addDone()}}
+    if(b.dataset.v===certa){b.classList.add('right');note.className='note ok';note.textContent=`✅ Isso mesmo! A palavra é ${w.p} (${w.s.join('-')}). ${w.f}`;card.querySelector('#cListen').style.display='';ouvirPalavra(w.cat,w.img);if(!answered){answered=true;addDone()}}
     else{b.classList.add('wrong');sndTry();note.className='note try';note.textContent='Não foi essa, mas você está no caminho. Olhe a foto, fale a palavra em voz alta e tente outra sílaba.'}
   });
   card.querySelector('#cNext').onclick=()=>{sndClick();renderComplete()};
