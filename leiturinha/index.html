@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leiturinha — Livrinho Encantado | Escola Saber</title>
+<meta name="description" content="Livrinho encantado animado com historinhas divertidas para alfabetização infantil. Escola Saber, professor Leandro Gustavo, Ouro Branco/MG.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#263238;--paper:#fffdf4}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#7ed6ff 0%,#b8ecff 45%,#fff3b0 100%);min-height:100dvh;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer;border:0}
+.sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.sun{position:absolute;top:18px;right:22px;width:82px;height:82px;border-radius:50%;background:#ffd93d;box-shadow:0 0 0 14px #ffe98588,0 0 45px #ffd93d;animation:sunPulse 3s ease-in-out infinite}
+@keyframes sunPulse{50%{transform:scale(1.07)}}
+.cloud{position:absolute;width:120px;height:38px;background:#fff;border-radius:999px;opacity:.95;animation:drift 18s linear infinite}
+.cloud:before,.cloud:after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud:before{width:58px;height:58px;top:-28px;left:18px}.cloud:after{width:42px;height:42px;top:-18px;right:16px}
+.c1{top:60px;left:-130px}.c2{top:130px;left:-160px;animation-duration:26s;transform:scale(.75)}
+@keyframes drift{to{transform:translateX(calc(100vw + 260px))}}
+.rainbow{position:absolute;left:-70px;top:95px;width:230px;height:115px;border-radius:230px 230px 0 0;border:16px solid #ff595e;border-bottom:0;box-shadow:0 -16px 0 -2px #ffca3a,0 -32px 0 -4px #8ac926,0 -48px 0 -6px #1982c4;opacity:.75}
+.grass{position:absolute;left:0;right:0;bottom:0;height:74px;background:radial-gradient(circle at 10% 0,#5ecb57 0 38px,transparent 39px),radial-gradient(circle at 35% 0,#49b84d 0 48px,transparent 49px),radial-gradient(circle at 65% 0,#5ecb57 0 42px,transparent 43px),radial-gradient(circle at 90% 0,#49b84d 0 52px,transparent 53px),linear-gradient(#55c24f,#2e9e45)}
+.sparkle{position:absolute;color:#fff;font-size:22px;animation:twinkle 1.8s ease-in-out infinite;text-shadow:0 2px 8px #ffb703}
+@keyframes twinkle{50%{opacity:.25;transform:scale(.7) rotate(25deg)}}
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:18px 14px 96px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:#fff;border:3px solid #263238;border-radius:999px;padding:8px 14px;font-weight:900;box-shadow:0 4px 0 #263238;font-size:15px}
+.soundBtn{background:#ffcf3f;border:3px solid #263238;border-radius:999px;padding:9px 15px;font-weight:900;box-shadow:0 4px 0 #263238;font-size:16px}
+.soundBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #263238}
+h1{font-family:"Baloo 2",cursive;text-align:center;font-size:clamp(44px,11vw,76px);line-height:.95;margin:18px 0 4px;color:#6a1b9a;text-shadow:3px 3px 0 #fff,6px 6px 0 #ffcf3f}
+.sub{text-align:center;font-size:clamp(19px,5vw,25px);font-weight:900;margin:0 0 18px;color:#144d2a}
+.bookWrap{perspective:1200px;display:flex;justify-content:center;margin:10px 0 22px}
+.magicBook{width:min(88vw,430px);aspect-ratio:4/4.7;position:relative;transform-style:preserve-3d;animation:floatBook 3s ease-in-out infinite;cursor:pointer}
+@keyframes floatBook{50%{transform:translateY(-12px) rotate(-1deg)}}
+.cover{position:absolute;inset:0;border-radius:18px 28px 28px 18px;background:linear-gradient(145deg,#7b1fa2,#3949ab 58%,#00897b);border:5px solid #263238;box-shadow:14px 18px 0 #0003,inset 18px 0 0 #ffffff33;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px;text-align:center;color:#fff;transform-origin:left center;transition:transform 1s cubic-bezier(.2,.8,.2,1);z-index:3}
+.magicBook.open .cover{transform:rotateY(-155deg)}
+.cover h2{font-family:"Baloo 2";font-size:clamp(38px,10vw,58px);margin:8px 0;line-height:1;text-shadow:3px 3px 0 #263238}
+.cover p{font-size:20px;font-weight:900;margin:6px 0}
+.pagesBehind{position:absolute;inset:8px -4px 8px 16px;background:repeating-linear-gradient(180deg,#fffdf4 0 18px,#ffe9a8 19px 20px);border:4px solid #263238;border-radius:12px 24px 24px 12px;z-index:1}
+.owl{width:128px;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(2deg)}}
+.eye{transform-origin:center;animation:blink 3.6s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.wingL{transform-origin:88% 20%;animation:wave 2s ease-in-out infinite}
+@keyframes wave{50%{transform:rotate(-14deg)}}
+.tapHint{text-align:center;font-size:20px;font-weight:900;background:#fff;border:3px dashed #6a1b9a;border-radius:18px;padding:12px;margin:0 auto 20px;max-width:520px}
+.shelfTitle{font-family:"Baloo 2";font-size:34px;text-align:center;margin:24px 0 12px;color:#4a148c;text-shadow:2px 2px 0 #fff}
+.shelf{background:linear-gradient(#8d5524,#6d3f16);border:5px solid #4e2a0e;border-radius:22px;padding:18px 14px 12px;box-shadow:0 10px 0 #0003}
+.books{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media(min-width:620px){.books{grid-template-columns:repeat(4,1fr)}}
+.storyBook{min-height:235px;border-radius:12px 18px 18px 12px;border:4px solid #263238;color:#fff;padding:16px 12px;text-align:center;box-shadow:inset 12px 0 0 #ffffff38,0 7px 0 #263238;transition:transform .2s;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px}
+.storyBook:hover,.storyBook:focus{transform:translateY(-8px) rotate(-1deg)}
+.storyBook:active{transform:translateY(3px);box-shadow:inset 12px 0 0 #ffffff38,0 2px 0 #263238}
+.storyBook .animal{width:92px;height:92px;animation:bob 2.4s ease-in-out infinite}
+.storyBook strong{font-family:"Baloo 2";font-size:23px;line-height:1.05;text-shadow:2px 2px 0 #263238}
+.storyBook span{font-weight:900;background:#fff;color:#263238;border-radius:999px;padding:5px 10px;font-size:14px}
+.plank{height:18px;background:#5d3510;border-radius:8px;margin:16px -4px 2px;box-shadow:0 4px 0 #3c2108}
+.hidden{display:none!important}
+.reader{margin-top:10px}
+.backBtn{background:#fff;border:3px solid #263238;border-radius:999px;padding:11px 18px;font-weight:900;font-size:18px;box-shadow:0 4px 0 #263238}
+.pageCard{background:var(--paper);border:5px solid #263238;border-radius:28px;box-shadow:10px 12px 0 #0003;padding:20px 18px 24px;margin-top:16px;position:relative;overflow:hidden;transform-origin:left center}
+.pageCard.flipNext{animation:flipNext .55s ease}
+.pageCard.flipPrev{animation:flipPrev .55s ease}
+@keyframes flipNext{0%{transform:rotateY(0)}45%{transform:rotateY(-72deg) scale(.98);opacity:.55}100%{transform:rotateY(0)}}
+@keyframes flipPrev{0%{transform:rotateY(0)}45%{transform:rotateY(72deg) scale(.98);opacity:.55}100%{transform:rotateY(0)}}
+.pageCard:before{content:"";position:absolute;left:0;top:0;bottom:0;width:18px;background:linear-gradient(90deg,#ffd166,#fff3b0)}
+.storyTitle{font-family:"Baloo 2";font-size:clamp(30px,8vw,44px);text-align:center;margin:2px 0 8px;color:#6a1b9a}
+.scene{min-height:245px;border:4px solid #263238;border-radius:24px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;margin:10px 0 18px}
+.scene .bigAnimal{width:min(58vw,240px);height:min(58vw,240px);animation:bob 2.2s ease-in-out infinite;position:relative;z-index:2}
+.scene .deco{position:absolute;font-size:42px;animation:bob 3s ease-in-out infinite}
+.text{font-size:clamp(27px,7vw,38px);line-height:1.35;font-weight:900;text-align:center;margin:14px 4px;min-height:104px}
+.word{display:inline-block;padding:0 2px;border-radius:8px}
+.word.hl{background:#ffec99;outline:3px solid #ffb703}
+.controls{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:18px}
+.navBtn{flex:1;min-height:64px;border-radius:20px;border:4px solid #263238;font-size:21px;font-weight:900;box-shadow:0 6px 0 #263238;color:#263238}
+.navBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #263238}
+.prev{background:#a5d8ff}.next{background:#69db7c}.listen{background:#ffd43b}
+.navBtn:disabled{opacity:.45;box-shadow:none}
+.progress{text-align:center;font-weight:900;font-size:18px;margin-top:14px}
+.dots{display:flex;justify-content:center;gap:7px;margin-top:8px}
+.dot{width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid #263238}
+.dot.on{background:#ffcf3f;transform:scale(1.2)}
+.quiz h3{font-family:"Baloo 2";font-size:32px;text-align:center;margin:6px 0;color:#1565c0}
+.qText{font-size:27px;font-weight:900;text-align:center;line-height:1.3}
+.options{display:grid;gap:13px;margin-top:18px}
+.opt{min-height:68px;border-radius:20px;border:4px solid #263238;background:#e7f5ff;font-size:23px;font-weight:900;padding:12px;box-shadow:0 5px 0 #263238}
+.opt.correct{background:#b2f2bb}.opt.wrong{background:#ffc9c9;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.feedback{text-align:center;font-size:24px;font-weight:900;min-height:36px;margin-top:14px}
+.stars{text-align:center;font-size:44px;letter-spacing:5px;min-height:58px}
+.starPop{display:inline-block;animation:pop .5s ease both}
+@keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.5) rotate(12deg)}100%{transform:scale(1)}}
+.endBox{text-align:center}
+.endBox .bigAnimal{width:190px;height:190px;animation:bob 2s ease-in-out infinite}
+.confetti{position:fixed;top:-20px;z-index:20;width:12px;height:18px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110dvh) rotate(720deg);opacity:.9}}
+footer{text-align:center;font-weight:900;margin-top:28px;color:#144d2a;font-size:17px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><div class="sun"></div><div class="rainbow"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="grass"></div></div>
+<main>
+  <div class="top">
+    <div class="pill">📚 Escola Saber</div>
+    <button class="soundBtn" id="soundToggle" aria-label="Ligar ou desligar sons">🔊 Sons</button>
+  </div>
+
+  <section id="home">
+    <h1>Leiturinha</h1>
+    <p class="sub">O livrinho encantado das historinhas ✨</p>
+    <div class="bookWrap">
+      <div class="magicBook" id="magicBook" role="button" tabindex="0" aria-label="Abrir o livrinho encantado">
+        <div class="pagesBehind"></div>
+        <div class="cover">
+          <div id="coverOwl"></div>
+          <h2>Leiturinha</h2>
+          <p>Historinhas para ler<br>e se encantar!</p>
+          <p>⭐ Toque para abrir ⭐</p>
+        </div>
+      </div>
+    </div>
+    <p class="tapHint">Toque no livrinho e escolha uma historinha na estante! 👇</p>
+    <h2 class="shelfTitle">🌈 Estante das Historinhas</h2>
+    <div class="shelf"><div class="books" id="books"></div><div class="plank"></div></div>
+  </section>
+
+  <section id="reader" class="reader hidden" aria-live="polite">
+    <button class="backBtn" id="backBtn">⬅ Voltar para a estante</button>
+    <article class="pageCard" id="pageCard"></article>
+  </section>
+
+  <footer>Feito com carinho pelo professor Leandro Gustavo 💚<br>Escola Saber • Ouro Branco/MG</footer>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+let soundOn=true, audioCtx=null;
+function ensureAudio(){ if(!audioCtx){ try{audioCtx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){} } if(audioCtx&&audioCtx.state==="suspended") audioCtx.resume(); }
+function tone(freq,dur=.16,type="sine",vol=.16,when=0){
+  if(!soundOn) return; ensureAudio(); if(!audioCtx) return;
+  const t=audioCtx.currentTime+when, o=audioCtx.createOscillator(), g=audioCtx.createGain();
+  o.type=type; o.frequency.setValueAtTime(freq,t);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t+dur+.03);
+}
+function pageSound(){ if(!soundOn)return; ensureAudio(); if(!audioCtx)return;
+  const len=audioCtx.sampleRate*.28, buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len)*.5;
+  const src=audioCtx.createBufferSource(), f=audioCtx.createBiquadFilter(), g=audioCtx.createGain();
+  src.buffer=buf; f.type="bandpass"; f.frequency.value=900; g.gain.value=.16;
+  src.connect(f).connect(g).connect(audioCtx.destination); src.start();
+  tone(660,.12,"sine",.05,.05);
+}
+function chime(){ [784,988,1175,1568].forEach((f,i)=>tone(f,.22,"sine",.13,i*.09)); }
+function popSound(){ tone(520,.1,"triangle",.16); tone(780,.14,"triangle",.13,.07); }
+function wrongSound(){ tone(330,.16,"triangle",.1); tone(262,.2,"triangle",.1,.12); }
+$("#soundToggle").onclick=()=>{ soundOn=!soundOn; $("#soundToggle").textContent=soundOn?"🔊 Sons":"🔇 Sem som"; if(soundOn) chime(); };
+
+function eyes(x1,x2,y,r=7){return `<g class="eye"><circle cx="${x1}" cy="${y}" r="${r}" fill="#263238"/><circle cx="${x2}" cy="${y}" r="${r}" fill="#263238"/><circle cx="${x1+2}" cy="${y-2}" r="${r/3}" fill="#fff"/><circle cx="${x2+2}" cy="${y-2}" r="${r/3}" fill="#fff"/></g>`}
+function cheeks(x1,x2,y){return `<circle cx="${x1}" cy="${y}" r="10" fill="#ff9fb2" opacity=".85"/><circle cx="${x2}" cy="${y}" r="10" fill="#ff9fb2" opacity=".85"/>`}
+const ANIMALS={
+owl:`<svg class="owl" viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="112" rx="62" ry="68" fill="#8d6e63" stroke="#263238" stroke-width="5"/><path d="M48 62 L66 28 L88 52 M152 62 L134 28 L112 52" fill="#6d4c41" stroke="#263238" stroke-width="5" stroke-linejoin="round"/><ellipse cx="100" cy="132" rx="38" ry="42" fill="#ffe0b2"/><circle cx="76" cy="88" r="24" fill="#fff"/><circle cx="124" cy="88" r="24" fill="#fff"/>${eyes(76,124,88,9)}<path d="M91 108 L109 108 L100 121 Z" fill="#ffb703" stroke="#263238" stroke-width="3"/>${cheeks(55,145,116)}<path class="wingL" d="M42 105 Q8 125 34 158 Q58 142 52 112Z" fill="#6d4c41" stroke="#263238" stroke-width="5"/><path d="M158 105 Q192 125 166 158 Q142 142 148 112Z" fill="#6d4c41" stroke="#263238" stroke-width="5"/><path d="M78 182 h18 M106 182 h18" stroke="#ffb703" stroke-width="8" stroke-linecap="round"/></svg>`,
+rabbit:`<svg viewBox="0 0 200 200" class="bigAnimal" aria-hidden="true"><ellipse cx="72" cy="48" rx="18" ry="46" fill="#fff" stroke="#263238" stroke-width="5" transform="rotate(-10 72 48)"/><ellipse cx="128" cy="48" rx="18" ry="46" fill="#fff" stroke="#263238" stroke-width="5" transform="rotate(10 128 48)"/><ellipse cx="72" cy="52" rx="8" ry="32" fill="#ffb3c6" transform="rotate(-10 72 52)"/><ellipse cx="128" cy="52" rx="8" ry="32" fill="#ffb3c6" transform="rotate(10 128 52)"/><circle cx="100" cy="122" r="58" fill="#fff" stroke="#263238" stroke-width="5"/>${eyes(80,120,116)}<path d="M94 132 Q100 138 106 132" fill="none" stroke="#263238" stroke-width="4" stroke-linecap="round"/><ellipse cx="100" cy="128" rx="8" ry="6" fill="#ff7096"/>${cheeks(62,138,136)}<rect x="92" y="140" width="16" height="18" rx="4" fill="#fff" stroke="#263238" stroke-width="3"/></svg>`,
+turtle:`<svg viewBox="0 0 200 200" class="bigAnimal" aria-hidden="true"><circle cx="158" cy="104" r="30" fill="#95d5b2" stroke="#263238" stroke-width="5"/>${eyes(150,168,98,6)}<path d="M148 116 Q158 124 170 114" fill="none" stroke="#263238" stroke-width="4" stroke-linecap="round"/>${cheeks(140,178,114)}<path d="M22 142 Q28 66 96 62 Q150 66 146 142Z" fill="#2d9d5f" stroke="#263238" stroke-width="5"/><path d="M48 132 Q54 88 94 84 Q128 88 126 132Z" fill="#74c69d" stroke="#263238" stroke-width="4"/><circle cx="86" cy="108" r="17" fill="#40916c"/><ellipse cx="48" cy="154" rx="22" ry="13" fill="#95d5b2" stroke="#263238" stroke-width="4"/><ellipse cx="124" cy="154" rx="22" ry="13" fill="#95d5b2" stroke="#263238" stroke-width="4"/></svg>`,
+fox:`<svg viewBox="0 0 200 200" class="bigAnimal" aria-hidden="true"><path d="M42 70 L30 18 L82 44 M158 70 L170 18 L118 44" fill="#f4842c" stroke="#263238" stroke-width="5" stroke-linejoin="round"/><path d="M48 58 L42 34 L68 48 M152 58 L158 34 L132 48" fill="#ffd6ba"/><circle cx="100" cy="108" r="64" fill="#f4842c" stroke="#263238" stroke-width="5"/><path d="M48 122 Q100 196 152 122 Q128 108 100 128 Q72 108 48 122Z" fill="#fff4e6"/>${eyes(78,122,102)}<ellipse cx="100" cy="132" rx="11" ry="8" fill="#263238"/><path d="M100 140 Q100 150 88 150 M100 140 Q100 150 112 150" fill="none" stroke="#263238" stroke-width="4" stroke-linecap="round"/>${cheeks(58,142,126)}</svg>`,
+cat:`<svg viewBox="0 0 200 200" class="bigAnimal" aria-hidden="true"><path d="M48 66 L38 22 L84 46 M152 66 L162 22 L116 46" fill="#ffb703" stroke="#263238" stroke-width="5" stroke-linejoin="round"/><path d="M52 54 L48 36 L70 48 M148 54 L152 36 L130 48" fill="#ffb3c6"/><circle cx="100" cy="112" r="62" fill="#ffb703" stroke="#263238" stroke-width="5"/><path d="M78 58 v18 M100 52 v20 M122 58 v18" stroke="#e07b00" stroke-width="7" stroke-linecap="round"/>${eyes(78,122,108)}<path d="M94 126 h12 l-6 8z" fill="#ff7096"/><path d="M100 134 Q100 144 88 142 M100 134 Q100 144 112 142" fill="none" stroke="#263238" stroke-width="4" stroke-linecap="round"/>${cheeks(58,142,130)}<path d="M28 116 h34 M32 134 l32-6 M172 116 h-34 M168 134 l-32-6" stroke="#263238" stroke-width="4" stroke-linecap="round"/></svg>`,
+bee:`<svg viewBox="0 0 200 200" class="bigAnimal" aria-hidden="true"><ellipse cx="62" cy="62" rx="38" ry="22" fill="#caf0f8" stroke="#263238" stroke-width="4" transform="rotate(-28 62 62)"/><ellipse cx="140" cy="62" rx="38" ry="22" fill="#caf0f8" stroke="#263238" stroke-width="4" transform="rotate(28 140 62)"/><ellipse cx="100" cy="122" rx="58" ry="54" fill="#ffd93d" stroke="#263238" stroke-width="5"/><path d="M62 82 Q52 122 62 164 M100 70 v104 M138 82 Q148 122 138 164" fill="none" stroke="#263238" stroke-width="15"/>${eyes(84,116,112)}<path d="M86 132 Q100 144 114 132" fill="none" stroke="#263238" stroke-width="5" stroke-linecap="round"/>${cheeks(66,134,128)}<path d="M82 72 Q72 44 54 40 M118 72 Q128 44 146 40" fill="none" stroke="#263238" stroke-width="5" stroke-linecap="round"/><circle cx="52" cy="40" r="8" fill="#263238"/><circle cx="148" cy="40" r="8" fill="#263238"/></svg>`,
+frog:`<svg viewBox="0 0 200 200" class="bigAnimal" aria-hidden="true"><circle cx="66" cy="62" r="24" fill="#69db7c" stroke="#263238" stroke-width="5"/><circle cx="134" cy="62" r="24" fill="#69db7c" stroke="#263238" stroke-width="5"/><circle cx="66" cy="62" r="13" fill="#fff"/><circle cx="134" cy="62" r="13" fill="#fff"/>${eyes(66,134,62,7)}<ellipse cx="100" cy="126" rx="68" ry="52" fill="#69db7c" stroke="#263238" stroke-width="5"/><ellipse cx="100" cy="146" rx="40" ry="28" fill="#d3f9d8"/><path d="M58 122 Q100 158 142 122" fill="none" stroke="#263238" stroke-width="5" stroke-linecap="round"/>${cheeks(52,148,132)}</svg>`,
+bird:`<svg viewBox="0 0 200 200" class="bigAnimal" aria-hidden="true"><path d="M92 42 Q86 16 64 12 M106 40 Q110 14 132 10" fill="none" stroke="#1971c2" stroke-width="7" stroke-linecap="round"/><ellipse cx="100" cy="116" rx="60" ry="62" fill="#4dabf7" stroke="#263238" stroke-width="5"/><ellipse cx="100" cy="140" rx="36" ry="36" fill="#e7f5ff"/>${eyes(80,120,104)}<path d="M88 120 L112 120 L100 136Z" fill="#ffb703" stroke="#263238" stroke-width="3"/>${cheeks(58,142,126)}<path d="M44 112 Q12 132 38 162 Q62 142 54 116Z" fill="#1971c2" stroke="#263238" stroke-width="4"/><path d="M156 112 Q188 132 162 162 Q138 142 146 116Z" fill="#1971c2" stroke="#263238" stroke-width="4"/></svg>`
+};
+$("#coverOwl").innerHTML=ANIMALS.owl;
+
+const STORIES=[
+{id:"leo",title:"Léo e o Livro Mágico",animal:"owl",color:"linear-gradient(160deg,#7b1fa2,#3949ab)",tag:"✨ Magia",
+ pages:[
+  {animal:"owl",bg:"linear-gradient(#caf0f8,#fff3b0)",deco:"📚 ✨ 🌈",text:"Léo viu um livro na sala. O livro tinha luz e vento."},
+  {animal:"bird",bg:"linear-gradient(#ffe5ec,#fff3b0)",deco:"🔤 💫 🦋",text:"Dentro do livro, as letras tinham cor. Uma porta de luz apareceu."},
+  {animal:"fox",bg:"linear-gradient(#d8f3dc,#fefae0)",deco:"🌳 🍄 🌼",text:"Léo entrou na porta. Ele foi para o mato. Os pássaros falavam!"},
+  {animal:"bee",bg:"linear-gradient(#fff3b0,#ffe5ec)",deco:"🌸 🍯 ☀️",text:"Uma abelhinha parou no braço de Léo. Ela disse: bem-vindo!"},
+  {animal:"rabbit",bg:"linear-gradient(#e7f5ff,#d8f3dc)",deco:"🥕 🌷 ⭐",text:"Léo leu, brincou e sorriu. Ler é uma grande aventura!"}],
+ quiz:[
+  {q:"O que Léo viu na sala?",opts:["Um livro mágico 📚","Um avião ✈️","Um peixe 🐠"],a:0},
+  {q:"Quem deu boas-vindas a Léo?",opts:["Um leão 🦁","Uma abelhinha 🐝","Um robô 🤖"],a:1},
+  {q:"Ler é uma grande...?",opts:["Aventura! ⭐","Soneca 😴","Corrida 🏃"],a:0}]},
+{id:"bia",title:"Bia, a Coelhinha",animal:"rabbit",color:"linear-gradient(160deg,#e64980,#f783ac)",tag:"🐰 Amizade",
+ pages:[
+  {animal:"rabbit",bg:"linear-gradient(#ffe5ec,#fff0f6)",deco:"🌷 🥕 🌼",text:"Bia é uma coelhinha. Ela mora no jardim florido."},
+  {animal:"turtle",bg:"linear-gradient(#d8f3dc,#e7f5ff)",deco:"🌿 🍃 ☀️",text:"Um dia, Bia viu a tartaruga Teca. Teca estava triste."},
+  {animal:"rabbit",bg:"linear-gradient(#fff3b0,#ffe5ec)",deco:"🥕 🧺 💛",text:"Bia pegou uma cenoura. Ela deu a cenoura para Teca."},
+  {animal:"turtle",bg:"linear-gradient(#caf0f8,#d8f3dc)",deco:"😊 🌈 🌸",text:"Teca sorriu bem grande. Agora Bia e Teca são amigas!"}],
+ quiz:[
+  {q:"Onde Bia mora?",opts:["No jardim florido 🌷","No mar 🌊","Na lua 🌙"],a:0},
+  {q:"O que Bia deu para Teca?",opts:["Um bolo 🎂","Uma cenoura 🥕","Um sapato 👟"],a:1},
+  {q:"Como Teca ficou no final?",opts:["Triste 😢","Brava 😠","Feliz 😊"],a:2}]},
+{id:"gato",title:"O Gato Léo e a Bola",animal:"cat",color:"linear-gradient(160deg,#f08c00,#fab005)",tag:"🐱 Brincadeira",
+ pages:[
+  {animal:"cat",bg:"linear-gradient(#fff3bf,#ffe8cc)",deco:"🧶 ☀️ 🌼",text:"O gato Léo achou uma bola. A bola era vermelha."},
+  {animal:"cat",bg:"linear-gradient(#e7f5ff,#fff3bf)",deco:"⚽ 💨 🌳",text:"Léo bateu na bola. A bola rolou, rolou, rolou..."},
+  {animal:"frog",bg:"linear-gradient(#d3f9d8,#e7f5ff)",deco:"💧 🌿 🪷",text:"A bola parou no lago. O sapo Juca pegou a bola."},
+  {animal:"frog",bg:"linear-gradient(#ffe5ec,#fff3bf)",deco:"⭐ 💛 🌈",text:"Juca devolveu a bola. Léo e Juca brincaram juntos!"}],
+ quiz:[
+  {q:"De que cor era a bola?",opts:["Azul 🔵","Vermelha 🔴","Verde 🟢"],a:1},
+  {q:"Quem pegou a bola no lago?",opts:["O sapo Juca 🐸","Um pato 🦆","Uma borboleta 🦋"],a:0},
+  {q:"O que Léo e Juca fizeram?",opts:["Dormiram 😴","Brincaram juntos ⭐","Foram embora 👋"],a:1}]},
+{id:"abelha",title:"Mel, a Abelhinha",animal:"bee",color:"linear-gradient(160deg,#e67700,#ffd43b)",tag:"🐝 Natureza",
+ pages:[
+  {animal:"bee",bg:"linear-gradient(#fff3bf,#fff9db)",deco:"🌻 ☀️ 🌼",text:"Mel é uma abelhinha. Ela voa de flor em flor."},
+  {animal:"bee",bg:"linear-gradient(#ffe5ec,#fff3bf)",deco:"🌸 🌺 🦋",text:"Mel visita a rosa. Mel visita o girassol. Que cheiro bom!"},
+  {animal:"bird",bg:"linear-gradient(#caf0f8,#e7f5ff)",deco:"🐦 🌳 💙",text:"O passarinho canta. Mel dança no ar. A natureza é linda!"},
+  {animal:"bee",bg:"linear-gradient(#fff3bf,#ffe8cc)",deco:"🍯 ⭐ 🏠",text:"Mel volta para a colmeia. Ela fez um mel bem docinho!"}],
+ quiz:[
+  {q:"O que Mel faz?",opts:["Voa de flor em flor 🌸","Nada no rio 🏊","Corre na rua 🏃"],a:0},
+  {q:"Quem canta na história?",opts:["Um gato 🐱","O passarinho 🐦","Um cachorro 🐶"],a:1},
+  {q:"O que Mel fez no final?",opts:["Um bolo 🎂","Um mel docinho 🍯","Uma casa 🏠"],a:1}]},
+{id:"raposa",title:"Nina, a Raposinha",animal:"fox",color:"linear-gradient(160deg,#d9480f,#fd7e14)",tag:"🦊 Coragem",
+ pages:[
+  {animal:"fox",bg:"linear-gradient(#ffe8cc,#fff4e6)",deco:"🌳 🍂 🌼",text:"Nina é uma raposinha. Ela mora na floresta."},
+  {animal:"bird",bg:"linear-gradient(#caf0f8,#d8f3dc)",deco:"🌧️ 💧 🌿",text:"Um dia, choveu muito. O passarinho ficou molhado."},
+  {animal:"fox",bg:"linear-gradient(#e7f5ff,#ffe8cc)",deco:"🍃 ☂️ 💛",text:"Nina pegou uma folha grande. Ela cobriu o passarinho."},
+  {animal:"bird",bg:"linear-gradient(#fff3b0,#d8f3dc)",deco:"☀️ 🌈 😊",text:"O sol voltou a brilhar. Nina é uma amiga de verdade!"}],
+ quiz:[
+  {q:"Onde Nina mora?",opts:["Na floresta 🌳","Na praia 🏖️","Na cidade 🏙️"],a:0},
+  {q:"O que Nina usou para cobrir o passarinho?",opts:["Um cobertor 🛏️","Uma folha grande 🍃","Um chapéu 🎩"],a:1},
+  {q:"Nina é uma amiga...?",opts:["De verdade 💛","De mentira 🙃","Muito longe 🌙"],a:0}]}
+];
+
+let current=null,page=0,quizIdx=0,stars=0,answered=false,highlightTimer=null;
+const booksEl=$("#books");
+STORIES.forEach((s,i)=>{
+  const b=document.createElement("button");
+  b.className="storyBook"; b.style.background=s.color;
+  b.setAttribute("aria-label","Ler a história "+s.title);
+  b.innerHTML=`<span>${s.tag}</span><div class="animal">${ANIMALS[s.animal]}</div><strong>${s.title}</strong><span>▶ Ler agora</span>`;
+  b.onclick=()=>openStory(i);
+  booksEl.appendChild(b);
+});
+function sparkles(){
+  for(let i=0;i<14;i++){const sp=document.createElement("div");sp.className="sparkle";sp.textContent="✨";
+    sp.style.left=(Math.random()*92)+"vw";sp.style.top=(Math.random()*70+5)+"vh";sp.style.animationDelay=(Math.random()*1.5)+"s";
+    document.querySelector(".sky").appendChild(sp); setTimeout(()=>sp.remove(),6000);}
+}
+sparkles();
+function openBook(){ const mb=$("#magicBook"); if(!mb.classList.contains("open")){mb.classList.add("open"); pageSound(); chime(); sparkles();} }
+$("#magicBook").onclick=openBook;
+$("#magicBook").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openBook();}};
+setTimeout(openBook,900);
+
+function openStory(i){ current=STORIES[i]; page=0; quizIdx=0; stars=0;
+  $("#home").classList.add("hidden"); $("#reader").classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"}); renderPage("flipNext"); pageSound();
+}
+$("#backBtn").onclick=()=>{ stopHighlight(); $("#reader").classList.add("hidden"); $("#home").classList.remove("hidden"); popSound(); window.scrollTo({top:0,behavior:"smooth"}); };
+
+function dots(total,on){ return `<div class="dots">${Array.from({length:total},(_,i)=>`<span class="dot ${i===on?"on":""}"></span>`).join("")}</div>`; }
+function renderPage(anim){
+  stopHighlight();
+  const p=current.pages[page], card=$("#pageCard");
+  const decos=p.deco.split(" ").map((d,i)=>`<span class="deco" style="${i===0?"left:14px;top:12px":i===1?"right:16px;top:18px;animation-delay:.4s":"left:22px;bottom:12px;animation-delay:.8s"}">${d}</span>`).join("");
+  const words=p.text.split(" ").map(w=>`<span class="word">${w}</span>`).join(" ");
+  card.innerHTML=`
+    <h2 class="storyTitle">${current.title}</h2>
+    <div class="scene" style="background:${p.bg}">${decos}${ANIMALS[p.animal]}</div>
+    <p class="text" id="storyText">${words}</p>
+    <div class="controls">
+      <button class="navBtn prev" id="prevBtn" ${page===0?"disabled":""}>⬅ Voltar</button>
+      <button class="navBtn listen" id="listenBtn">👆 Ler junto</button>
+      <button class="navBtn next" id="nextBtn">${page===current.pages.length-1?"Perguntinhas ⭐":"Virar ➡"}</button>
+    </div>
+    <div class="progress">Página ${page+1} de ${current.pages.length}</div>
+    ${dots(current.pages.length,page)}`;
+  card.classList.remove("flipNext","flipPrev"); void card.offsetWidth; if(anim) card.classList.add(anim);
+  const prev=$("#prevBtn"),next=$("#nextBtn");
+  if(prev) prev.onclick=()=>{ if(page>0){page--; pageSound(); renderPage("flipPrev");} };
+  next.onclick=()=>{ pageSound(); if(page<current.pages.length-1){page++; renderPage("flipNext");} else { quizIdx=0; stars=0; renderQuiz(); } };
+  $("#listenBtn").onclick=readTogether;
+}
+function stopHighlight(){ if(highlightTimer){clearInterval(highlightTimer);highlightTimer=null;} document.querySelectorAll(".word.hl").forEach(w=>w.classList.remove("hl")); }
+function readTogether(){
+  stopHighlight(); popSound();
+  const words=[...document.querySelectorAll("#storyText .word")]; let i=0;
+  const step=()=>{ words.forEach(w=>w.classList.remove("hl")); if(i>=words.length){stopHighlight(); chime(); return;}
+    words[i].classList.add("hl"); tone(500+((i%5)*70),.13,"triangle",.07); i++; };
+  step(); highlightTimer=setInterval(step,620);
+}
+function renderQuiz(){
+  answered=false;
+  const q=current.quiz[quizIdx], card=$("#pageCard");
+  card.innerHTML=`<div class="quiz">
+    <div class="stars">${"⭐".repeat(stars)}${"☆".repeat(current.quiz.length-stars)}</div>
+    <h3>⭐ Perguntinha ${quizIdx+1} de ${current.quiz.length}</h3>
+    <p class="qText">${q.q}</p>
+    <div class="options">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join("")}</div>
+    <p class="feedback" id="feedback"></p>
+    <div class="controls hidden" id="quizControls"><button class="navBtn next" id="quizNext">${quizIdx===current.quiz.length-1?"Ver minhas estrelas ⭐":"Próxima ➡"}</button></div>
+  </div>`;
+  card.classList.remove("flipNext","flipPrev"); void card.offsetWidth; card.classList.add("flipNext");
+  document.querySelectorAll(".opt").forEach(btn=>btn.onclick=()=>{
+    if(answered) return;
+    const i=+btn.dataset.i;
+    if(i===q.a){ answered=true; stars++; btn.classList.add("correct"); chime();
+      $("#feedback").textContent="🎉 Muito bem! Você acertou!";
+      document.querySelector(".stars").innerHTML="⭐".repeat(stars)+"☆".repeat(current.quiz.length-stars);
+      $("#quizControls").classList.remove("hidden");
+      $("#quizNext").onclick=()=>{ popSound(); if(quizIdx<current.quiz.length-1){quizIdx++; renderQuiz();} else renderEnd(); };
+    } else { btn.classList.add("wrong"); wrongSound(); $("#feedback").textContent="💪 Quase! Tenta de novo, você consegue!"; setTimeout(()=>btn.classList.remove("wrong"),450); }
+  });
+}
+function confetti(){
+  const colors=["#ff595e","#ffca3a","#8ac926","#1982c4","#ff70a6","#6a4c93"];
+  for(let i=0;i<70;i++){const c=document.createElement("div");c.className="confetti";
+    c.style.left=Math.random()*100+"vw"; c.style.background=colors[i%colors.length];
+    c.style.animationDuration=(2+Math.random()*2)+"s"; c.style.animationDelay=(Math.random()*.7)+"s";
+    c.style.borderRadius=Math.random()>.5?"50%":"3px"; document.body.appendChild(c); setTimeout(()=>c.remove(),5200);}
+}
+function renderEnd(){
+  const card=$("#pageCard");
+  card.innerHTML=`<div class="endBox">
+    <h2 class="storyTitle">🎉 Parabéns!</h2>
+    ${ANIMALS[current.animal]}
+    <p class="text">Você leu "${current.title}"<br>e ganhou ${stars} estrelinha${stars===1?"":"s"}!</p>
+    <div class="stars">${Array.from({length:stars},(_,i)=>`<span class="starPop" style="animation-delay:${i*.25}s">⭐</span>`).join("")}</div>
+    <div class="controls">
+      <button class="navBtn listen" id="againBtn">🔁 Ler de novo</button>
+      <button class="navBtn next" id="shelfBtn">📚 Outra história</button>
+    </div></div>`;
+  card.classList.remove("flipNext","flipPrev"); void card.offsetWidth; card.classList.add("flipNext");
+  chime(); confetti();
+  $("#againBtn").onclick=()=>{page=0;quizIdx=0;stars=0;pageSound();renderPage("flipNext");};
+  $("#shelfBtn").onclick=()=>$("#backBtn").click();
+}
+</script>
+</body>
+</html>
