@@ -63,6 +63,9 @@ p.lead{margin:0 0 16px;font-size:19px}
 .bigword{font-size:clamp(38px,10vw,60px);font-weight:900;text-align:center;color:var(--teal);letter-spacing:2px}
 .bigword .blank{color:#b8860b;border-bottom:6px solid var(--yellow);padding:0 6px}
 form label{display:block;font-weight:800;font-size:20px;margin:16px 0 6px;color:var(--dark)}
+.labelrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 6px}
+.labelrow label{margin:0}
+.ouvir-btn{border:2px solid var(--teal);background:#e7f2ef;color:var(--dark);border-radius:999px;padding:9px 16px;font-size:16px;font-weight:800;cursor:pointer;min-height:44px;white-space:nowrap}
 form input{width:100%;font-size:23px;padding:15px;border:2px solid #9dbdb6;border-radius:14px;background:#fff;color:var(--ink)}
 .ficha{margin-top:20px;background:#fff;border:2px solid var(--teal);border-radius:16px;padding:18px}
 .ficha h3{margin:0 0 10px;color:var(--teal);font-size:23px}
@@ -104,29 +107,29 @@ footer{max-width:820px;margin:0 auto;padding:0 18px 40px;font-size:15px;color:#3
 
   <section id="sec-recados">
     <h2 class="sec">Leia o recado</h2>
-    <p class="lead">Bilhetes, placas, avisos e mensagens como os que a gente encontra na rua e no trabalho. Leia com calma e responda.</p>
+    <p class="lead">Bilhetes, placas, avisos e mensagens como os que a gente encontra na rua e no trabalho. Toque em <b>“Ouvir o recado”</b> para escutar o professor Leandro lendo, acompanhe o texto e responda.</p>
     <div class="recado" id="recadoCard"></div>
   </section>
 
   <section id="sec-complete">
     <h2 class="sec">Complete a palavra</h2>
-    <p class="lead">Falta uma sílaba. Olhe a foto, pense na palavra e escolha a sílaba certa.</p>
+    <p class="lead">Falta uma sílaba. Olhe a foto, pense na palavra e escolha a sílaba certa. Toque em <b>“Ouvir a instrução”</b> se quiser escutar o professor Leandro.</p>
     <div class="word" id="completeCard"></div>
   </section>
 
   <section id="sec-dados">
     <h2 class="sec">Seus dados</h2>
-    <p class="lead">Pratique escrever seus dados, como numa ficha de cadastro. Escreva do seu jeito, sem pressa.</p>
+    <p class="lead">Pratique escrever seus dados, como numa ficha de cadastro. Escreva do seu jeito, sem pressa. Toque em <b>“Ouvir”</b> para escutar o professor Leandro em cada parte.</p>
     <form id="dadosForm" autocomplete="off">
-      <label for="f-nome">Seu nome completo</label>
+      <div class="labelrow"><label for="f-nome">Seu nome completo</label><button type="button" class="ouvir-btn" data-audio="dados-nome">🔊 Ouvir</button></div>
       <input id="f-nome" type="text" placeholder="Ex.: Maria da Silva">
-      <label for="f-endereco">Seu endereço (rua e número)</label>
+      <div class="labelrow"><label for="f-endereco">Seu endereço (rua e número)</label><button type="button" class="ouvir-btn" data-audio="dados-endereco">🔊 Ouvir</button></div>
       <input id="f-endereco" type="text" placeholder="Ex.: Rua das Flores, 123">
-      <label for="f-bairro">Bairro e cidade</label>
+      <div class="labelrow"><label for="f-bairro">Bairro e cidade</label><button type="button" class="ouvir-btn" data-audio="dados-endereco">🔊 Ouvir</button></div>
       <input id="f-bairro" type="text" placeholder="Ex.: Campo Novo, Ouro Branco">
-      <label for="f-telefone">Seu telefone</label>
+      <div class="labelrow"><label for="f-telefone">Seu telefone</label><button type="button" class="ouvir-btn" data-audio="dados-telefone">🔊 Ouvir</button></div>
       <input id="f-telefone" type="tel" inputmode="tel" placeholder="Ex.: (31) 99999-9999">
-      <label for="f-nascimento">Data de nascimento</label>
+      <div class="labelrow"><label for="f-nascimento">Data de nascimento</label><button type="button" class="ouvir-btn" data-audio="dados-telefone">🔊 Ouvir</button></div>
       <input id="f-nascimento" type="text" inputmode="numeric" placeholder="Ex.: 15/03/1985">
       <div class="row">
         <button type="button" class="btn primary" id="verFicha">Ver minha ficha</button>
@@ -187,30 +190,44 @@ const CATS=[
   {img:'correio',p:'CORREIO',s:['COR','REI','O'],f:'A carta chegou pelo correio.'}]}
 ];
 const RECADOS=[
- {cat:'saude',img:'farmacia',tag:'Aviso da farmácia',texto:'FARMÁCIA\nAberta todos os dias\ndas 8h às 22h',q:'Até que horas a farmácia fica aberta?',ops:['Até às 18h','Até às 22h','Até meia-noite'],certa:1,exp:'Isso mesmo: o aviso diz “das 8h às 22h”.'},
- {cat:'transporte',img:'onibus',tag:'Placa do ônibus',texto:'ÔNIBUS — CENTRO\nSaída: 7h30\nNão esqueça o cartão',q:'Para onde vai este ônibus?',ops:['Para o centro','Para a roça','Para a escola'],certa:0,exp:'A placa diz “ÔNIBUS — CENTRO”.'},
- {cat:'mercado',img:'mercado',tag:'Cartaz do mercado',texto:'OFERTA DA SEMANA\nArroz 5 kg — R$ 24,90\nFeijão 1 kg — R$ 8,50',q:'Quanto custa o arroz?',ops:['R$ 8,50','R$ 24,90','R$ 5,00'],certa:1,exp:'O cartaz diz: “Arroz 5 kg — R$ 24,90”.'},
- {cat:'cidade',img:'escola',tag:'Bilhete da escola',texto:'Prezado aluno,\na aula de amanhã\ncomeça às 19h.\nTraga seu caderno.',q:'O que o aluno deve trazer?',ops:['O lanche','O caderno','O documento'],certa:1,exp:'O bilhete pede: “Traga seu caderno”.'},
- {cat:'saude',img:'remedio',tag:'Rótulo do remédio',texto:'REMÉDIO\nTomar 1 comprimido\nde manhã e à noite',q:'Quantas vezes por dia tomar o remédio?',ops:['Uma vez','Duas vezes','Três vezes'],certa:1,exp:'De manhã e à noite: duas vezes por dia.'},
- {cat:'banco',img:'conta',tag:'Conta de luz',texto:'CONTA DE LUZ\nVencimento: dia 10\nValor: R$ 96,40',q:'Em que dia a conta vence?',ops:['Dia 5','Dia 10','Dia 30'],certa:1,exp:'O papel diz “Vencimento: dia 10”.'},
- {cat:'trabalho',img:'trabalho',tag:'Recado do trabalho',texto:'Atenção, equipe:\nreunião sexta-feira,\nàs 15h, na sala 2.',q:'Onde será a reunião?',ops:['Na sala 2','Na portaria','No refeitório'],certa:0,exp:'O recado diz “na sala 2”.'},
- {cat:'cidade',img:'feira',tag:'Placa da feira',texto:'FEIRA LIVRE\nSábado, das 6h às 12h\nFrutas, verduras e queijo',q:'Em que dia tem feira?',ops:['Domingo','Quarta-feira','Sábado'],certa:2,exp:'A placa diz “FEIRA LIVRE — Sábado”.'}
+ {cat:'saude',img:'farmacia',tag:'Aviso da farmácia',audio:'recado-farmacia',texto:'FARMÁCIA\nAberta todos os dias\ndas 8h às 22h',q:'Até que horas a farmácia fica aberta?',ops:['Até às 18h','Até às 22h','Até meia-noite'],certa:1,exp:'Isso mesmo: o aviso diz “das 8h às 22h”.'},
+ {cat:'transporte',img:'onibus',tag:'Placa do ônibus',audio:'recado-onibus',texto:'ÔNIBUS — CENTRO\nSaída: 7h30\nNão esqueça o cartão',q:'Para onde vai este ônibus?',ops:['Para o centro','Para a roça','Para a escola'],certa:0,exp:'A placa diz “ÔNIBUS — CENTRO”.'},
+ {cat:'mercado',img:'mercado',tag:'Cartaz do mercado',audio:'recado-mercado',texto:'OFERTA DA SEMANA\nArroz 5 kg — R$ 24,90\nFeijão 1 kg — R$ 8,50',q:'Quanto custa o arroz?',ops:['R$ 8,50','R$ 24,90','R$ 5,00'],certa:1,exp:'O cartaz diz: “Arroz 5 kg — R$ 24,90”.'},
+ {cat:'cidade',img:'escola',tag:'Bilhete da escola',audio:'recado-escola',texto:'Prezado aluno,\na aula de amanhã\ncomeça às 19h.\nTraga seu caderno.',q:'O que o aluno deve trazer?',ops:['O lanche','O caderno','O documento'],certa:1,exp:'O bilhete pede: “Traga seu caderno”.'},
+ {cat:'saude',img:'remedio',tag:'Rótulo do remédio',audio:'recado-remedio',texto:'REMÉDIO\nTomar 1 comprimido\nde manhã e à noite',q:'Quantas vezes por dia tomar o remédio?',ops:['Uma vez','Duas vezes','Três vezes'],certa:1,exp:'De manhã e à noite: duas vezes por dia.'},
+ {cat:'banco',img:'conta',tag:'Conta de luz',audio:'recado-conta',texto:'CONTA DE LUZ\nVencimento: dia 10\nValor: R$ 96,40',q:'Em que dia a conta vence?',ops:['Dia 5','Dia 10','Dia 30'],certa:1,exp:'O papel diz “Vencimento: dia 10”.'},
+ {cat:'trabalho',img:'trabalho',tag:'Recado do trabalho',audio:'recado-trabalho',texto:'Atenção, equipe:\nreunião sexta-feira,\nàs 15h, na sala 2.',q:'Onde será a reunião?',ops:['Na sala 2','Na portaria','No refeitório'],certa:0,exp:'O recado diz “na sala 2”.'},
+ {cat:'cidade',img:'feira',tag:'Placa da feira',audio:'recado-feira',texto:'FEIRA LIVRE\nSábado, das 6h às 12h\nFrutas, verduras e queijo',q:'Em que dia tem feira?',ops:['Domingo','Quarta-feira','Sábado'],certa:2,exp:'A placa diz “FEIRA LIVRE — Sábado”.'}
 ];
 window.IMAGENS=window.IMAGENS||{};
 window.AUDIOS=window.AUDIOS||{};
-const loaded={},loadedAudio={};
+const loaded={},loadedAudioFile={};
 function loadCat(id){return new Promise(res=>{if(loaded[id])return res();const s=document.createElement('script');s.src='imagens-'+id+'.js';s.onload=()=>{loaded[id]=1;res()};s.onerror=()=>res();document.head.appendChild(s)})}
-function loadAudioCat(id){return new Promise(res=>{if(loadedAudio[id])return res();const s=document.createElement('script');s.src='audios-'+id+'.js';s.onload=()=>{loadedAudio[id]=1;res()};s.onerror=()=>res();document.head.appendChild(s)})}
+function loadAudioFile(name){return new Promise(res=>{if(loadedAudioFile[name])return res();const s=document.createElement('script');s.src=name;s.onload=()=>{loadedAudioFile[name]=1;res()};s.onerror=()=>res();document.head.appendChild(s)})}
+function loadAudioCat(id){return loadAudioFile('audios-'+id+'.js')}
 function imgSrc(slug){return window.IMAGENS[slug]||''}
-// voz gravada do professor Leandro (um áudio por vez)
-let vozAtual=null;
-async function ouvirPalavra(catId,slug){
-  await loadAudioCat(catId);
-  const src=window.AUDIOS[slug];if(!src)return;
-  if(vozAtual){vozAtual.pause();vozAtual.currentTime=0}
-  vozAtual=new Audio(src);
-  vozAtual.play().catch(()=>{});
+// voz gravada do professor Leandro (um áudio por vez, com fila para frases em sequência)
+let vozAtual=null,vozToken=0,vozResolve=null;
+function pararVoz(){vozToken++;if(vozAtual){vozAtual.pause();vozAtual.currentTime=0;vozAtual=null}if(vozResolve){const r=vozResolve;vozResolve=null;r()}}
+async function ouvirSequencia(itens){
+  pararVoz();const token=vozToken;
+  for(const it of itens){
+    await loadAudioFile(it.file);
+    if(token!==vozToken)return;
+    const src=window.AUDIOS[it.slug];if(!src)continue;
+    await new Promise(res=>{
+      vozResolve=res;
+      vozAtual=new Audio(src);
+      vozAtual.onended=()=>{vozResolve=null;res()};
+      vozAtual.onerror=()=>{vozResolve=null;res()};
+      vozAtual.play().catch(()=>{vozResolve=null;res()});
+    });
+    if(token!==vozToken)return;
+  }
 }
+function ouvirPalavra(catId,slug){return ouvirSequencia([{file:'audios-'+catId+'.js',slug}])}
+function ouvirRecado(slug){return ouvirSequencia([{file:'audios-recados.js',slug}])}
+function ouvirInstrucao(slug){return ouvirSequencia([{file:'audios-instrucoes.js',slug}])}
 // som suave
 let soundOn=true,actx=null;
 function tone(f,t=0.12,type='sine',g=0.05){if(!soundOn)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),v=actx.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,actx.currentTime);v.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+t);o.connect(v).connect(actx.destination);o.start();o.stop(actx.currentTime+t)}catch(e){}}
@@ -222,7 +239,7 @@ function addDone(n=1){done+=n;localStorage.setItem('pdd-atividades',done);render
 function renderProgress(){document.getElementById('progress').textContent=done===0?'Você concluiu 0 atividades. Vamos começar?':`Você concluiu ${done} ${done===1?'atividade':'atividades'}. Continue assim! 👏`}
 renderProgress();
 // abas
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{sndClick();document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id==='sec-'+b.dataset.sec));window.scrollTo({top:0,behavior:'smooth'})});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{sndClick();document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id==='sec-'+b.dataset.sec));if(b.dataset.sec==='recados')loadAudioFile('audios-recados.js');if(b.dataset.sec==='complete'||b.dataset.sec==='dados')loadAudioFile('audios-instrucoes.js');window.scrollTo({top:0,behavior:'smooth'})});
 // palavras
 let catAtual=CATS[0],idxPalavra=0;
 const catsEl=document.getElementById('cats');
@@ -266,12 +283,16 @@ async function renderRecado(){
   card.innerHTML=`<img src="${imgSrc(r.img)}" alt="Foto ilustrativa">
    <div class="body"><span class="tag">${r.tag}</span>
    <div class="paper">${r.texto}</div>
+   <div class="row" style="margin:0 0 6px"><button class="btn yellow" id="rListen">🔊 Ouvir o recado</button></div>
    <div class="q">${r.q}</div>
    <div class="opts">${r.ops.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</div>
    <div class="note" id="rNote"></div>
    <div class="row"><button class="btn ghost" id="rPrev">← Anterior</button>
    <button class="btn primary" id="rNext">Próximo recado →</button></div>
-   <div class="dots">Recado ${idxRecado+1} de ${RECADOS.length}</div></div>`;
+   <div class="dots">Recado ${idxRecado+1} de ${RECADOS.length} · toque no recado para ouvir</div></div>`;
+  card.style.cursor='pointer';
+  card.onclick=e=>{if(e.target.closest('button'))return;ouvirRecado(r.audio)};
+  card.querySelector('#rListen').onclick=()=>ouvirRecado(r.audio);
   let answered=false;
   card.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
     const i=+b.dataset.i,note=card.querySelector('#rNote');
@@ -294,22 +315,25 @@ async function renderComplete(){
   const shown=w.s.map((s,i)=>i===miss?'<span class="blank">___</span>':s).join('-');
   const card=document.getElementById('completeCard');
   card.innerHTML=`<img src="${imgSrc(w.img)}" alt="Foto para ajudar a descobrir a palavra">
-   <div class="body"><div class="bigword">${shown}</div>
+   <div class="body"><div class="row" style="margin:0 0 10px"><button class="btn ghost" id="cInstrucao">🔊 Ouvir a instrução</button></div>
+   <div class="bigword">${shown}</div>
    <p class="phrase">Qual sílaba completa a palavra da foto?</p>
    <div class="opts">${ops.map(o=>`<button data-v="${o}">${o}</button>`).join('')}</div>
    <div class="note" id="cNote"></div>
    <div class="row"><button class="btn yellow" id="cListen" style="display:none">🔊 Ouvir a palavra</button>
    <button class="btn primary" id="cNext">Outra palavra →</button></div></div>`;
-  let answered=false;
+  let answered=false,errou=false;
+  card.querySelector('#cInstrucao').onclick=()=>ouvirInstrucao('instrucao-complete');
   card.querySelector('#cListen').onclick=()=>ouvirPalavra(w.cat,w.img);
   card.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
     const note=card.querySelector('#cNote');
-    if(b.dataset.v===certa){b.classList.add('right');note.className='note ok';note.textContent=`✅ Isso mesmo! A palavra é ${w.p} (${w.s.join('-')}). ${w.f}`;card.querySelector('#cListen').style.display='';ouvirPalavra(w.cat,w.img);if(!answered){answered=true;addDone()}}
-    else{b.classList.add('wrong');sndTry();note.className='note try';note.textContent='Não foi essa, mas você está no caminho. Olhe a foto, fale a palavra em voz alta e tente outra sílaba.'}
+    if(b.dataset.v===certa){b.classList.add('right');note.className='note ok';note.textContent=`✅ Isso mesmo! A palavra é ${w.p} (${w.s.join('-')}). ${w.f}`;card.querySelector('#cListen').style.display='';ouvirSequencia([{file:'audios-instrucoes.js',slug:'acerto'},{file:'audios-'+w.cat+'.js',slug:w.img}]);if(!answered){answered=true;addDone()}}
+    else{b.classList.add('wrong');note.className='note try';note.textContent='Não foi essa, mas você está no caminho. Olhe a foto, fale a palavra em voz alta e tente outra sílaba.';if(!errou){errou=true;ouvirInstrucao('tente-de-novo')}else sndTry()}
   });
   card.querySelector('#cNext').onclick=()=>{sndClick();renderComplete()};
 }
 // dados (só no aparelho)
+document.querySelectorAll('.ouvir-btn').forEach(b=>b.onclick=()=>ouvirInstrucao(b.dataset.audio));
 const fields=['nome','endereco','bairro','telefone','nascimento'];
 fields.forEach(f=>{const el=document.getElementById('f-'+f);el.value=localStorage.getItem('pdd-'+f)||'';el.addEventListener('input',()=>localStorage.setItem('pdd-'+f,el.value))});
 document.getElementById('verFicha').onclick=()=>{
