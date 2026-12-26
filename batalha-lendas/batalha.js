@@ -1045,7 +1045,7 @@ if (typeof document !== "undefined") {
     if (!personagemCache[slug]) {
       personagemCache[slug] = new Promise((resolve) => {
         const sc = document.createElement("script");
-        sc.src = "personagem/" + encodeURIComponent(slug) + ".js?v=1";
+        sc.src = "personagem/" + encodeURIComponent(slug) + ".js?v=2";
         sc.onload = () => resolve((window.CARD_3D || {})[slug] || null);
         sc.onerror = () => resolve(null);
         document.head.appendChild(sc);
