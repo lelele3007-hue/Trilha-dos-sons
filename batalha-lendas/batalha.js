@@ -987,23 +987,23 @@ function applyDamage(fighter, dmg) {
   return fighter;
 }
 
-// Sorteia time do computador com força parecida com a do jogador.
+// PARIDADE DE RARIDADE (regra do Leandro, 26/12/2026): o robô espelha
+// as raridades do time do jogador, carta a carta, preferindo cartas
+// diferentes e de força parecida; só repete se não houver outra.
 function pickOpponentTeam(cards, playerTeam, rand = Math.random) {
-  const pool = cards.filter((c) => !playerTeam.some((p) => p.slug === c.slug));
-  const target = teamStrength(playerTeam);
-  let best = null, bestDiff = Infinity;
-  for (let i = 0; i < 600; i++) {
-    const shuffled = pool.slice();
-    for (let j = shuffled.length - 1; j > 0; j--) {
-      const k = Math.floor(rand() * (j + 1));
-      [shuffled[j], shuffled[k]] = [shuffled[k], shuffled[j]];
-    }
-    const team = shuffled.slice(0, 3);
-    const diff = Math.abs(teamStrength(team) - target);
-    if (diff < bestDiff) { bestDiff = diff; best = team; }
-    if (diff <= target * 0.04) break;
-  }
-  return best;
+  const playerSlugs = new Set(playerTeam.map((c) => c.slug));
+  const used = new Set();
+  return playerTeam.map((mine) => {
+    const sameRarity = cards.filter((c) => c.rarity === mine.rarity);
+    let pool = sameRarity.filter((c) => !playerSlugs.has(c.slug) && !used.has(c.slug));
+    if (!pool.length) pool = sameRarity.filter((c) => !used.has(c.slug));
+    if (!pool.length) pool = sameRarity.length ? sameRarity : cards;
+    const sorted = pool.slice().sort((a, b) =>
+      Math.abs(strength(a) - strength(mine)) - Math.abs(strength(b) - strength(mine)));
+    const pick = sorted[Math.floor(rand() * Math.min(3, sorted.length))];
+    used.add(pick.slug);
+    return pick;
+  });
 }
 
 // Decisão simples do computador: "attack" | "power" | "defend" | "switch".
@@ -1264,7 +1264,7 @@ if (typeof document !== "undefined") {
     $("#arena").classList.add("on");
     $("#log").innerHTML = "";
     log(`⚔️ A batalha começou! Seu time: <b>${myCards.map(shortName).join(", ")}</b>.`);
-    log(`🤖 Oponente: <b>${foeCards.map(shortName).join(", ")}</b> (força parecida com a sua).`);
+    log(`🤖 Oponente: <b>${foeCards.map(shortName).join(", ")}</b> (mesmas raridades do seu time).`);
     setMsg("Sua vez! Escolha uma ação 👇");
     renderBattle();
     summonFx("#foeBox", foeF().card);
