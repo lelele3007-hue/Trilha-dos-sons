@@ -1052,16 +1052,37 @@ if (typeof document !== "undefined") {
     }
     return miniCache[slug];
   }
+  const grandeCache = {};
+  function loadGrande(slug) {
+    if (window.CARD_ART_LARGE && window.CARD_ART_LARGE[slug]) return Promise.resolve(window.CARD_ART_LARGE[slug]);
+    if (!grandeCache[slug]) {
+      grandeCache[slug] = new Promise((resolve) => {
+        const sc = document.createElement("script");
+        sc.src = ART_BASE + "grande/" + encodeURIComponent(slug) + ".js?v=" + ART_VERSION;
+        sc.onload = () => resolve((window.CARD_ART_LARGE || {})[slug] || null);
+        sc.onerror = () => resolve(null);
+        document.head.appendChild(sc);
+      });
+    }
+    return grandeCache[slug];
+  }
   function hydrateArt(root = document) {
-    const imgs = [...root.querySelectorAll("img[data-slug]")].filter((i) => !i.getAttribute("src"));
+    const imgs = [...root.querySelectorAll("img[data-slug]")];
     if (!imgs.length) return;
     ensureArtPack().then(() => {
       for (const img of imgs) {
-        if (!img.isConnected || img.getAttribute("src")) continue;
+        if (!img.isConnected) continue;
         const slug = img.getAttribute("data-slug");
-        const url = window.CARD_ART && window.CARD_ART[slug];
-        if (url) img.src = url;
-        else loadMini(slug).then((u) => { if (u && img.isConnected) img.src = u; });
+        if (!img.getAttribute("src")) {
+          const url = window.CARD_ART && window.CARD_ART[slug];
+          if (url) img.src = url;
+          else loadMini(slug).then((u) => { if (u && img.isConnected && !img.dataset.bigDone) img.src = u; });
+        }
+        // Personagem em cena: sobe p/ a arte grande (900px) p/ o recorte ficar nítido.
+        if (img.dataset.big && !img.dataset.bigDone) {
+          img.dataset.bigDone = "1";
+          loadGrande(slug).then((u) => { if (u && img.isConnected) img.src = u; });
+        }
       }
     });
   }
@@ -1188,15 +1209,22 @@ if (typeof document !== "undefined") {
   const meF = () => battle.me[battle.meIdx];
   const foeF = () => battle.foe[battle.foeIdx];
 
+  // Personagem em cena (pedido do Leandro 26/12/2026): sem a moldura da
+  // carta — recorte central da arte (onde o personagem 3D está) com máscara
+  // suave, brilho da raridade, sombra/plataforma e etiquetas limpas.
   function fighterHtml(f) {
     const pct = Math.max(0, Math.round((f.hp / f.maxHp) * 100));
     return `<div class="fwrap ${f.defending ? "defending-card" : ""}" style="--rc:${RARITY_COLOR[f.card.rarity]}">
-      ${artImg(f.card, "card-img")}
-      ${f.defending ? `<div class="shield-fx" aria-hidden="true">🛡️</div>` : ""}
-      <div class="fname">${esc(f.card.name)}</div>
-      <div class="fstats">${RARITY[f.card.rarity]} · ${esc(f.card.element)} · ⚔️ ${f.card.atk} 🛡️ ${f.card.def} ✨ ${f.card.mag}${f.defending ? " · 🛡️ 100% da Defesa" : ""}</div>
+      <div class="nameplate"><div class="fname">${esc(shortName(f.card))}</div>
+      <div class="frar">${RARITY[f.card.rarity]} · ${esc(f.card.element)}</div></div>
+      <div class="char-scene"><div class="char-glow"></div>
+        <div class="char-mask"><img class="char-img" data-slug="${esc(f.card.slug)}" data-big="1" alt="${esc(f.card.name)}" decoding="async" draggable="false"></div>
+        ${f.defending ? `<div class="shield-fx" aria-hidden="true">🛡️</div>` : ""}
+      </div>
+      <div class="platform"></div>
       <div class="hpbar"><div class="hpfill ${pct <= 30 ? "low" : ""}" style="width:${pct}%"></div></div>
       <div class="hptext">❤️ ${f.hp} / ${f.maxHp}</div>
+      <div class="fstats">⚔️ ${f.card.atk} · 🛡️ ${f.card.def} · ✨ ${f.card.mag}${f.defending ? " · 🛡️ 100% da Defesa" : ""}</div>
     </div>`;
   }
   function benchHtml(team, activeIdx, clickable) {
@@ -1266,8 +1294,10 @@ if (typeof document !== "undefined") {
   };
   const fxColor = (card) => ELEMENT_COLOR[card.element] || RARITY_COLOR[card.rarity] || "#f5c542";
   function boxCenter(boxSel) {
-    const r = $(boxSel).getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height * 0.38, w: r.width };
+    const box = $(boxSel);
+    const scene = box.querySelector(".char-scene") || box;
+    const r = scene.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height * 0.45, w: r.width };
   }
   function fxEl(cls, x, y) {
     const el = document.createElement("div");
@@ -1366,7 +1396,7 @@ if (typeof document !== "undefined") {
       atkBox.classList.remove("power-glow");
     } else {
       log(`⚔️ <b>${esc(shortName(attacker.card))}</b> ataca <b>${esc(shortName(defender.card))}</b>!`);
-      atkBox.classList.add(opts.attackerBox === "#meBox" ? "lunge-up" : "lunge-down");
+      atkBox.classList.add(opts.attackerBox === "#meBox" ? "lunge-right" : "lunge-left");
       await sleep(320);
     }
     const wasDefending = defender.defending;
@@ -1384,7 +1414,7 @@ if (typeof document !== "undefined") {
     if (crit) sfx.crit(); else sfx.hit();
     log(`${crit ? "💥 <b>Acerto crítico!</b> " : ""}🛡️ Defesa de <b>${esc(shortName(defender.card))}</b> bloqueou <b>${blocked}</b> de ${gross} de dano bruto${wasDefending ? " (<b>Defender: 100% da Defesa!</b>)" : " (defesa passiva)"} → perde <b>${dmg}</b> de vida. ❤️ ${defender.hp}/${defender.maxHp}`);
     await sleep(680);
-    atkBox.classList.remove("lunge-up", "lunge-down");
+    atkBox.classList.remove("lunge-right", "lunge-left");
     defBox.classList.remove("shake", "flash");
     if (!defender.alive) {
       defBox.classList.add("fainted");

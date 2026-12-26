@@ -194,6 +194,86 @@ body.battling .wrap{padding:6px 10px;height:100dvh}
 @keyframes screenShakeStrong{0%,100%{transform:translate(0,0)}20%{transform:translate(9px,-6px) rotate(.4deg)}40%{transform:translate(-9px,6px) rotate(-.4deg)}60%{transform:translate(7px,4px)}80%{transform:translate(-5px,-3px)}}
 .lunge-up{animation:lungeUp .55s cubic-bezier(.3,1.6,.5,1)}
 .lunge-down{animation:lungeDown .55s cubic-bezier(.3,1.6,.5,1)}
+
+/* ===== arena lado a lado: personagem em cena, sem a carta (26/12/2026) ===== */
+.arena .stage{position:relative;flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;
+  border-radius:20px;overflow:hidden;padding:8px 6px 4px;
+  background:
+    radial-gradient(ellipse 55% 38% at 50% 88%,rgba(245,197,66,.28),transparent 65%),
+    radial-gradient(ellipse 70% 45% at 50% -8%,rgba(168,85,247,.5),transparent 62%),
+    linear-gradient(180deg,#2b1458 0%,#1d0c40 52%,#12062a 78%,#0a0318 100%);
+  border:2px solid rgba(245,197,66,.45);box-shadow:inset 0 0 60px rgba(0,0,0,.65),0 10px 30px rgba(0,0,0,.5)}
+.arena .stage::before{content:"";position:absolute;left:4%;right:4%;bottom:9%;height:15%;
+  background:radial-gradient(ellipse 50% 100% at 50% 50%,rgba(245,197,66,.32),rgba(120,70,200,.18) 55%,transparent 72%);
+  border-radius:50%;pointer-events:none}
+.arena .stage::after{content:"";position:absolute;left:50%;top:6%;bottom:12%;width:2px;transform:translateX(-50%);
+  background:linear-gradient(180deg,transparent,rgba(245,197,66,.4),transparent);pointer-events:none}
+.vs-badge{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:6;
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:.95rem;color:#3a2400;letter-spacing:.5px;
+  background:radial-gradient(circle at 35% 30%,#fff3c4,var(--gold) 60%,#c98a12);
+  border:2px solid #fff3c4;box-shadow:0 0 22px rgba(245,197,66,.75),0 4px 12px rgba(0,0,0,.55)}
+.arena .fighter{width:100%;min-height:0;z-index:2}
+.fwrap{display:flex;flex-direction:column;align-items:center;height:100%;min-height:0}
+.nameplate{max-width:100%;text-align:center;padding:4px 10px;border-radius:12px;
+  background:rgba(13,5,32,.78);border:1.5px solid var(--rc,var(--gold));box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.nameplate .fname{font-weight:900;font-size:.86rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nameplate .frar{font-size:.64rem;font-weight:800;color:var(--rc,var(--gold2));letter-spacing:.6px;text-transform:uppercase}
+.char-scene{position:relative;flex:1 1 0;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center;
+  animation:idleFloat 3.2s ease-in-out infinite}
+.side-foe .char-scene{animation-delay:-1.6s}
+@keyframes idleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.char-glow{position:absolute;left:50%;bottom:4%;width:88%;aspect-ratio:1;transform:translateX(-50%);
+  background:radial-gradient(circle,var(--rc,var(--gold)) 0%,transparent 62%);opacity:.34;filter:blur(6px);pointer-events:none}
+.char-mask{position:relative;width:108%;aspect-ratio:18/25;max-height:100%;overflow:hidden;flex:0 0 auto;
+  border-radius:48% 48% 16px 16px/34% 34% 16px 16px;
+  -webkit-mask-image:linear-gradient(180deg,#000 82%,transparent 99%);
+  mask-image:linear-gradient(180deg,#000 82%,transparent 99%);
+  filter:drop-shadow(0 14px 18px rgba(0,0,0,.65))}
+.char-img{position:absolute;width:175%;height:auto;left:-37.5%;top:-30%;display:block;
+  background:radial-gradient(circle at 50% 35%,#4c2a8f,#1b0f33)}
+.side-foe .char-img{transform:scaleX(-1)}
+.side-me .char-mask{transform:translateX(4%)}
+.side-foe .char-mask{transform:translateX(-4%)}
+.platform{width:78%;height:16px;margin-top:-8px;border-radius:50%;flex:0 0 auto;
+  background:radial-gradient(ellipse 50% 100% at 50% 50%,rgba(0,0,0,.75),transparent 70%)}
+.fwrap .hpbar{width:94%;height:14px;margin-top:2px;flex:0 0 auto}
+.fwrap .hptext{font-size:.74rem;margin-top:3px;white-space:nowrap}
+.fwrap .fstats{font-size:.7rem;color:var(--muted);white-space:nowrap}
+.bench-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.bench-side{min-width:0}
+.bench-side.foe{text-align:right}
+.bench-label{font-size:.64rem;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arena .bench{justify-content:flex-start;margin-top:3px;min-height:56px}
+.bench-side.foe .bench{justify-content:flex-end}
+.arena .bench .bcard{width:40px}
+.arena .bench .bcard img{width:40px;height:56px;border-radius:8px}
+.arena .turn-msg{margin-top:2px;font-size:.9rem}
+.arena .actions{margin-top:4px;gap:8px}
+.arena .act{min-height:50px;font-size:.9rem;padding:6px 4px;border-radius:12px;line-height:1.15}
+.arena .act small{font-size:.6rem;margin-top:2px}
+.logbar{margin-top:6px}
+.arena .log{max-height:2.6em;font-size:.76rem;padding:5px 10px}
+/* animações laterais */
+@keyframes lungeRight{0%{transform:translateX(0)}38%{transform:translateX(34%) scale(1.06) rotate(2deg)}62%{transform:translateX(28%) scale(1.04)}100%{transform:translateX(0)}}
+@keyframes lungeLeft{0%{transform:translateX(0)}38%{transform:translateX(-34%) scale(1.06) rotate(-2deg)}62%{transform:translateX(-28%) scale(1.04)}100%{transform:translateX(0)}}
+.lunge-right{animation:lungeRight .55s cubic-bezier(.3,1.6,.5,1)}
+.lunge-left{animation:lungeLeft .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes recoilRight{0%,100%{transform:translateX(0)}30%{transform:translateX(12px) rotate(2.5deg)}60%{transform:translateX(-5px)}}
+@keyframes recoilLeft{0%,100%{transform:translateX(0)}30%{transform:translateX(-12px) rotate(-2.5deg)}60%{transform:translateX(5px)}}
+.side-foe.shake{animation:recoilRight .5s ease}
+.side-me.shake{animation:recoilLeft .5s ease}
+.flash .char-img{animation:flashHit .5s ease}
+@keyframes faintMe{to{opacity:.25;filter:grayscale(1);transform:translateY(20px) rotate(-9deg)}}
+@keyframes faintFoe{to{opacity:.25;filter:grayscale(1);transform:translateY(20px) rotate(9deg)}}
+.side-me.fainted{animation:faintMe .8s ease forwards}
+.side-foe.fainted{animation:faintFoe .8s ease forwards}
+.defending-card .char-mask{filter:drop-shadow(0 0 22px rgba(56,182,255,.95))}
+.defending-card .nameplate{border-color:#38b6ff}
+.shield-fx{top:16%;font-size:2.6rem}
+.power-glow .char-mask{animation:glowPulse .9s ease 2}
+.summoning .char-scene{animation:summonIn .78s cubic-bezier(.2,1.4,.4,1)}
+@media(max-height:640px){.nameplate .fname{font-size:.78rem}.arena .bench{min-height:46px}.arena .bench .bcard img{width:34px;height:48px}.arena .bench .bcard{width:34px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -221,13 +301,15 @@ body.battling .wrap{padding:6px 10px;height:100dvh}
 
   <!-- ===== arena ===== -->
   <section id="arena" class="arena" aria-live="polite">
-    <div class="side-label">🤖 OPONENTE</div>
-    <div class="fighter" id="foeBox"></div>
-    <div class="bench" id="foeBench"></div>
-    <div class="vs">⚔️ VS ⚔️</div>
-    <div class="fighter" id="meBox"></div>
-    <div class="side-label">⭐ VOCÊ — toque numa carta do banco para trocar (custa o turno)</div>
-    <div class="bench" id="meBench"></div>
+    <div class="stage">
+      <div class="fighter side-me" id="meBox"></div>
+      <div class="vs-badge" aria-hidden="true">VS</div>
+      <div class="fighter side-foe" id="foeBox"></div>
+    </div>
+    <div class="bench-row">
+      <div class="bench-side"><div class="bench-label">⭐ Você · banco (trocar custa o turno)</div><div class="bench" id="meBench"></div></div>
+      <div class="bench-side foe"><div class="bench-label">🤖 Oponente · banco</div><div class="bench" id="foeBench"></div></div>
+    </div>
     <div class="turn-msg" id="turnMsg"></div>
     <div class="actions" id="actions">
       <button class="act" id="btnAtk">⚔️ Atacar<small id="atkInfo"></small></button>
@@ -257,6 +339,6 @@ body.battling .wrap{padding:6px 10px;height:100dvh}
   </div>
 </div>
 
-<script src="batalha.js?v=2"></script>
+<script src="batalha.js?v=3"></script>
 </body>
 </html>
