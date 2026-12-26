@@ -924,6 +924,21 @@ const RARITY = { comum: "Comum", rara: "Rara", epica: "Épica", lendaria: "Lend�
 const RARITY_COLOR = { comum: "#cfc3e8", rara: "#38b6ff", epica: "#c04dff", lendaria: "#f5c542", full: "#ffb3ff" };
 const ART_BASE = "https://lelele3007-hue.github.io/Trilha-dos-sons/lendas-colecionaveis/";
 const ART_VERSION = "8";
+// Personagens 3D instalados (artes do Leandro via Gemini, fundo transparente,
+// personagem/<slug>.js sob demanda no GitHub Pages). REGRA DO LEANDRO
+// (26/12/2026): na arena SÓ entram cartas que já têm personagem 3D — as
+// outras não aparecem na escolha nem no time do computador. Conforme novos
+// personagens chegarem, adicionar o slug aqui e a carta entra no jogo.
+const PERSONAGENS_3D = new Set([
+  "kyara", "orin", "luar", "serenna", "glacior", "aurora", "mare-ancia",
+  "aurex", "ambar", "yuna", "onix", "ignis", "astra", "solara",
+  "rei-leonar", "aguiarium", "lunara", "kael", "naia", "vespera",
+  "astrid", "eldrin", "serafina", "dante", "ayla", "mestre-bambu",
+  "iris", "violeta", "titan-de-ametista", "boitata-primevo", "ziral",
+  "coralina", "bram", "selene", "nocturna", "vulkanus", "helios",
+  "tales", "ariane", "morgan",
+]);
+const CARTAS_BATALHA = CARTAS.filter((c) => PERSONAGENS_3D.has(c.slug));
 // Cartas com som épico real já hospedado (mesmas do app principal).
 const SOUND_SLUGS = new Set(["aurex", "rei-leonar", "aurora", "kyara", "mare-ancia", "solara", "aguiarium", "serafina"]);
 
@@ -1008,7 +1023,7 @@ function winnerOf(playerTeam, foeTeam) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { CARTAS, maxHp, strength, teamStrength, createFighter, calcDamage, applyDamage, pickOpponentTeam, aiChoose, winnerOf, POWER_COOLDOWN, PASSIVE_DEF_RATE, DEFEND_DEF_RATE };
+  module.exports = { CARTAS, CARTAS_BATALHA, PERSONAGENS_3D, maxHp, strength, teamStrength, createFighter, calcDamage, applyDamage, pickOpponentTeam, aiChoose, winnerOf, POWER_COOLDOWN, PASSIVE_DEF_RATE, DEFEND_DEF_RATE };
 }
 
 /* ================= interface (só no navegador) ================= */
@@ -1023,71 +1038,42 @@ if (typeof document !== "undefined") {
   let filter = "todas";
   let battle = null; // { me:[fighter], foe:[fighter], meIdx, foeIdx, busy, over, mustSwitch }
 
-  /* ---------- artes (mesmo esquema do app: pacote + mini sob demanda) ---------- */
-  let artPackPromise = null;
-  function ensureArtPack() {
-    if (window.CARD_ART) return Promise.resolve();
-    if (!artPackPromise) {
-      artPackPromise = new Promise((resolve) => {
+  /* ---------- personagens 3D (sob demanda, GitHub Pages) ---------- */
+  const personagemCache = {};
+  function loadPersonagem(slug) {
+    if (window.CARD_3D && window.CARD_3D[slug]) return Promise.resolve(window.CARD_3D[slug]);
+    if (!personagemCache[slug]) {
+      personagemCache[slug] = new Promise((resolve) => {
         const sc = document.createElement("script");
-        sc.src = ART_BASE + "cards-art.js?v=" + ART_VERSION;
-        sc.onload = () => resolve();
-        sc.onerror = () => resolve();
-        document.head.appendChild(sc);
-      });
-    }
-    return artPackPromise;
-  }
-  const miniCache = {};
-  function loadMini(slug) {
-    if (window.CARD_ART && window.CARD_ART[slug]) return Promise.resolve(window.CARD_ART[slug]);
-    if (!miniCache[slug]) {
-      miniCache[slug] = new Promise((resolve) => {
-        const sc = document.createElement("script");
-        sc.src = ART_BASE + "mini/" + encodeURIComponent(slug) + ".js?v=" + ART_VERSION;
-        sc.onload = () => resolve((window.CARD_ART || {})[slug] || null);
+        sc.src = "personagem/" + encodeURIComponent(slug) + ".js?v=1";
+        sc.onload = () => resolve((window.CARD_3D || {})[slug] || null);
         sc.onerror = () => resolve(null);
         document.head.appendChild(sc);
       });
     }
-    return miniCache[slug];
+    return personagemCache[slug];
   }
-  const grandeCache = {};
-  function loadGrande(slug) {
-    if (window.CARD_ART_LARGE && window.CARD_ART_LARGE[slug]) return Promise.resolve(window.CARD_ART_LARGE[slug]);
-    if (!grandeCache[slug]) {
-      grandeCache[slug] = new Promise((resolve) => {
-        const sc = document.createElement("script");
-        sc.src = ART_BASE + "grande/" + encodeURIComponent(slug) + ".js?v=" + ART_VERSION;
-        sc.onload = () => resolve((window.CARD_ART_LARGE || {})[slug] || null);
-        sc.onerror = () => resolve(null);
-        document.head.appendChild(sc);
-      });
-    }
-    return grandeCache[slug];
-  }
+  // Carrega o personagem 3D quando a imagem aparece na tela (grade preguiçosa).
+  const personagemObserver = ("IntersectionObserver" in window)
+    ? new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          personagemObserver.unobserve(e.target);
+          const img = e.target;
+          loadPersonagem(img.getAttribute("data-3d")).then((u) => {
+            if (u && img.isConnected) img.src = u;
+          });
+        }
+      }, { rootMargin: "240px" })
+    : null;
   function hydrateArt(root = document) {
-    const imgs = [...root.querySelectorAll("img[data-slug]")];
-    if (!imgs.length) return;
-    ensureArtPack().then(() => {
-      for (const img of imgs) {
-        if (!img.isConnected) continue;
-        const slug = img.getAttribute("data-slug");
-        if (!img.getAttribute("src")) {
-          const url = window.CARD_ART && window.CARD_ART[slug];
-          if (url) img.src = url;
-          else loadMini(slug).then((u) => { if (u && img.isConnected && !img.dataset.bigDone) img.src = u; });
-        }
-        // Personagem em cena: sobe p/ a arte grande (900px) p/ o recorte ficar nítido.
-        if (img.dataset.big && !img.dataset.bigDone) {
-          img.dataset.bigDone = "1";
-          loadGrande(slug).then((u) => { if (u && img.isConnected) img.src = u; });
-        }
-      }
-    });
+    for (const img of root.querySelectorAll("img[data-3d]:not([src])")) {
+      if (personagemObserver) personagemObserver.observe(img);
+      else loadPersonagem(img.getAttribute("data-3d")).then((u) => { if (u && img.isConnected) img.src = u; });
+    }
   }
   const artImg = (card, cls) =>
-    `<img class="${cls}" data-slug="${esc(card.slug)}" alt="${esc(card.name)}" loading="lazy" decoding="async" draggable="false">`;
+    `<img class="${cls}" data-3d="${esc(card.slug)}" alt="${esc(card.name)}" loading="lazy" decoding="async" draggable="false">`;
 
   /* ---------- sons ---------- */
   let audioCtx = null;
@@ -1153,7 +1139,7 @@ if (typeof document !== "undefined") {
 
   /* ---------- escolha do time ---------- */
   const chipsEl = $("#chips"), gridEl = $("#grid");
-  const FILTERS = [["todas", "Todas"], ["comum", "⚪ Comuns"], ["rara", "🔵 Raras"], ["epica", "🟣 Épicas"], ["lendaria", "🌟 Lendárias"], ["full", "👑 FULL"]];
+  const FILTERS = [["todas", "Todas"], ["rara", "🔵 Raras"], ["epica", "🟣 Épicas"], ["lendaria", "🌟 Lendárias"], ["full", "👑 FULL"]];
   function renderChips() {
     chipsEl.innerHTML = FILTERS.map(([v, label]) =>
       `<button class="chip ${filter === v ? "on" : ""}" data-f="${v}">${label}</button>`).join("");
@@ -1161,7 +1147,7 @@ if (typeof document !== "undefined") {
   }
   function renderGrid() {
     const q = $("#search").value.trim().toLowerCase();
-    const list = CARTAS.filter((c) =>
+    const list = CARTAS_BATALHA.filter((c) =>
       (filter === "todas" || c.rarity === filter) &&
       (!q || c.name.toLowerCase().includes(q)));
     gridEl.innerHTML = list.map((c) => {
@@ -1196,7 +1182,7 @@ if (typeof document !== "undefined") {
   }
   $("#search").addEventListener("input", renderGrid);
   $("#btnRandom").addEventListener("click", () => {
-    const pool = CARTAS.slice();
+    const pool = CARTAS_BATALHA.slice();
     selected = [];
     while (selected.length < 3) {
       const c = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
@@ -1209,16 +1195,16 @@ if (typeof document !== "undefined") {
   const meF = () => battle.me[battle.meIdx];
   const foeF = () => battle.foe[battle.foeIdx];
 
-  // Personagem em cena (pedido do Leandro 26/12/2026): sem a moldura da
-  // carta — recorte central da arte (onde o personagem 3D está) com máscara
-  // suave, brilho da raridade, sombra/plataforma e etiquetas limpas.
+  // Personagem 3D em cena (pedido do Leandro 26/12/2026): personagem
+  // inteiro com fundo transparente, sem a carta — brilho da raridade,
+  // sombra/plataforma e etiquetas limpas.
   function fighterHtml(f) {
     const pct = Math.max(0, Math.round((f.hp / f.maxHp) * 100));
     return `<div class="fwrap ${f.defending ? "defending-card" : ""}" style="--rc:${RARITY_COLOR[f.card.rarity]}">
       <div class="nameplate"><div class="fname">${esc(shortName(f.card))}</div>
       <div class="frar">${RARITY[f.card.rarity]} · ${esc(f.card.element)}</div></div>
       <div class="char-scene"><div class="char-glow"></div>
-        <div class="char-mask"><img class="char-img" data-slug="${esc(f.card.slug)}" data-big="1" alt="${esc(f.card.name)}" decoding="async" draggable="false"></div>
+        <div class="char-mask"><img class="char-img" data-3d="${esc(f.card.slug)}" alt="${esc(f.card.name)}" decoding="async" draggable="false"></div>
         ${f.defending ? `<div class="shield-fx" aria-hidden="true">🛡️</div>` : ""}
       </div>
       <div class="platform"></div>
@@ -1266,7 +1252,7 @@ if (typeof document !== "undefined") {
 
   function startBattle() {
     const myCards = selected.map((s) => CARTAS.find((c) => c.slug === s));
-    const foeCards = pickOpponentTeam(CARTAS, myCards);
+    const foeCards = pickOpponentTeam(CARTAS_BATALHA, myCards);
     battle = {
       me: myCards.map(createFighter), foe: foeCards.map(createFighter),
       meIdx: 0, foeIdx: 0, busy: false, over: false, mustSwitch: false, turn: 1,
@@ -1574,8 +1560,11 @@ if (typeof document !== "undefined") {
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
+  const availEl = $("#availableNote");
+  if (availEl) availEl.innerHTML =
+    `⚔️ <b>${CARTAS_BATALHA.length} cartas disponíveis para batalha</b> — só entram as que já têm personagem 3D. ` +
+    `As outras ${CARTAS.length - CARTAS_BATALHA.length} entram conforme os personagens forem chegando.`;
   renderChips();
   renderGrid();
   renderTeamBar();
-  ensureArtPack().then(() => { hydrateArt(document); });
 }
