@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b0f33">
+<title>Todas as cartas — Lendas Colecionáveis (72 cartas)</title>
+<meta name="description" content="Todas as 72 cartas do jogo Lendas Colecionáveis: número, nome, raridade, elemento, poder e atributos de cada carta.">
+<style>
+:root{--bg:#14092b;--bg2:#24104d;--panel:rgba(43,22,84,.88);--panel2:rgba(60,32,110,.9);--gold:#f5c542;--gold2:#ffe98a;--text:#fff8e7;--muted:#d8c9f5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:radial-gradient(ellipse 90% 50% at 50% -5%,rgba(168,85,247,.45),transparent 60%),linear-gradient(180deg,var(--bg2),var(--bg) 55%,#0d0520);min-height:100dvh}
+.wrap{max-width:980px;margin:0 auto;padding:16px 14px 48px}
+header{text-align:center;padding:8px 0 4px}
+h1{margin:0;font-size:1.7rem;background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,#c98a12);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:var(--muted);margin:8px auto 0;max-width:640px;line-height:1.5}
+.prompt-box{margin:18px 0;padding:16px;border:2px solid var(--gold);border-radius:18px;background:var(--panel)}
+.prompt-box h2{margin:0 0 8px;color:var(--gold2);font-size:1.1rem}
+.prompt-box p{margin:0 0 12px;color:var(--muted);line-height:1.5}
+.copy-btn{width:100%;padding:15px;border:none;border-radius:14px;background:linear-gradient(180deg,var(--gold2),var(--gold) 60%,#d99a16);color:#3a2400;font-size:1.02rem;font-weight:900;cursor:pointer}
+details{margin-top:12px} summary{cursor:pointer;color:var(--gold2);font-weight:700}
+pre{white-space:pre-wrap;word-break:break-word;background:rgba(13,5,32,.85);border:1px solid rgba(245,197,66,.4);border-radius:12px;padding:12px;font-size:.82rem;line-height:1.5;max-height:46dvh;overflow:auto}
+.search{width:100%;padding:13px 14px;border-radius:14px;border:2px solid rgba(245,197,66,.45);background:rgba(20,9,43,.9);color:var(--text);font-size:1rem;outline:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{padding:8px 14px;border-radius:999px;border:2px solid rgba(216,201,245,.4);background:rgba(43,22,84,.7);color:var(--text);font-weight:700;cursor:pointer}
+.chip.on{border-color:var(--gold);background:rgba(245,197,66,.2);color:var(--gold2)}
+.count{color:var(--muted);font-size:.9rem;margin:4px 2px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{margin:0;padding:8px;border-radius:16px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--rc,#cfc3e8);box-shadow:0 4px 14px rgba(0,0,0,.45);content-visibility:auto;contain-intrinsic-size:320px}
+.card[data-rarity="rara"]{--rc:#38b6ff}.card[data-rarity="epica"]{--rc:#c04dff}.card[data-rarity="lendaria"]{--rc:#f5c542}.card[data-rarity="full"]{--rc:#ffb3ff}.card[data-rarity="diamond"]{--rc:#b8f4ff}
+.art-btn{position:relative;display:block;width:100%;padding:0;border:none;background:none;cursor:pointer}
+.art-btn img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:10px;display:block;background:radial-gradient(circle at 50% 35%,#4c2a8f,#1b0f33)}
+.rar{position:absolute;top:8px;left:8px;padding:2px 9px;border-radius:999px;font-size:.65rem;font-weight:900;letter-spacing:.4px;background:rgba(13,5,32,.85);color:var(--rc,#fff)}
+figcaption{display:flex;flex-direction:column;gap:2px;padding:8px 2px 2px;font-size:.78rem;line-height:1.35}
+figcaption strong{font-size:.82rem}
+figcaption span{color:var(--muted)}
+.hidden{display:none!important}
+.lightbox{position:fixed;inset:0;z-index:60;background:rgba(8,2,22,.94);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:18px}
+.lightbox.open{display:flex}
+.lightbox img{max-width:min(94vw,520px);max-height:80dvh;border-radius:16px;box-shadow:0 10px 50px rgba(0,0,0,.8)}
+.lightbox p{margin:0;text-align:center;font-weight:800;color:var(--gold2)}
+.close-btn{padding:12px 26px;border-radius:999px;border:2px solid var(--gold);background:var(--panel);color:var(--text);font-weight:900;cursor:pointer}
+footer{text-align:center;color:var(--muted);margin-top:28px;line-height:1.6;font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>🃏 Lendas Colecionáveis</h1>
+<p><strong>Todas as 72 cartas do jogo</strong> numa página só — 70 cartas públicas + 2 DIAMOND — com número, nome, raridade, elemento, poder e atributos. O número 052 está reservado para o Seraphiel, que ainda está em espera.</p>
+</header>
+
+<section class="prompt-box">
+<h2>🎮 Para criar os personagens 3D no Gemini</h2>
+<p>Toque no botão para copiar o <strong>link desta página + o prompt completo</strong>, e cole tudo numa mensagem só no Gemini. Assim ele vê todas as 72 cartas de uma vez, sem precisar enviar uma por uma.</p>
+<button type="button" class="copy-btn" id="copyBtn">📋 Copiar link + prompt para o Gemini</button>
+<details><summary>Ver o texto que será copiado</summary><pre id="promptText">As 72 cartas do meu jogo estão todas nesta página, com número, nome e raridade de cada uma: https://lelele3007-hue.github.io/Trilha-dos-sons/cartas-lendas/
+Abra a página, veja todas as cartas e gere o personagem 3D de cada uma, seguindo o prompt abaixo.
+
+🎮 PROMPT — PERSONAGENS 3D DO JOGO &quot;LENDAS COLECIONÁVEIS&quot;
+
+Olá! Eu sou o Leandro, criador do jogo de cartas colecionáveis digitais
+&quot;Lendas Colecionáveis&quot;. Vou te enviar as cartas do meu jogo, uma de cada vez.
+Para CADA carta que eu enviar, gere SOMENTE o personagem dela em 3D, seguindo
+exatamente estas regras:
+
+✅ O QUE GERAR
+- SOMENTE o personagem da carta, em 3D premium, com o mesmo visual de jogo
+  caprichado das cartas (render 3D detalhado, brilhante, qualidade de jogo AAA).
+- O MESMO personagem da carta: mesma espécie, mesmo rosto, mesma roupa,
+  mesmas cores, mesmos acessórios e o mesmo estilo. Não invente um personagem
+  novo e não mude as cores dele.
+- CORPO INTEIRO, da cabeça aos pés (ou cauda/asas inteiras), sem cortar
+  nenhuma parte do personagem.
+- POSE DE BATALHA dinâmica: personagem pronto para lutar, virado levemente
+  para o lado (3/4, como em jogo de luta), olhando para o adversário.
+- FUNDO TRANSPARENTE (PNG com transparência), para eu colocar o personagem
+  em qualquer cenário do jogo. Se não conseguir fundo transparente, use
+  FUNDO BRANCO PURO e limpo, sem sombra de cenário.
+- Iluminação de jogo: luz bonita e forte no personagem, sombras suaves,
+  cores vivas.
+- Imagem VERTICAL, em alta qualidade, um personagem por imagem, bem grande
+  e centralizado.
+
+🚫 O QUE NÃO PODE TER
+- SEM a moldura da carta.
+- SEM texto, sem nome, sem números, sem atributos, sem selo de raridade.
+- SEM cenário, sem chão de paisagem, sem outros personagens.
+- Sem deformação: confira mãos, patas, olhos, asas, caudas e chifres.
+
+🏷️ NOME DO ARQUIVO
+- Mantenha o nome/número da carta que eu enviar.
+  Exemplo: se eu enviar &quot;001-kyara-full&quot;, entregue o personagem como
+  &quot;001-kyara-full-3d.png&quot;. Assim eu sei de qual carta é cada personagem.
+
+🔍 ANTES DE ENTREGAR, CONFIRA
+- Compare com a carta original: é o mesmo personagem? Mesma roupa, mesmas
+  cores, mesmo rosto? Corpo inteiro, pose de batalha, fundo transparente
+  (ou branco puro), nenhum texto? Se algo estiver diferente ou deformado,
+  refaça antes de entregar.
+
+Pode começar: vou enviar a primeira carta agora. Uma de cada vez, caprichando
+em todas — esse jogo é meu sonho. 💎🐉
+</pre></details>
+</section>
+
+<input class="search" id="search" type="search" placeholder="🔎 Buscar carta pelo nome, número ou poder…" aria-label="Buscar carta">
+<div class="chips" id="chips"><button type="button" class="chip on" data-filter="todas">Todas (72)</button><button type="button" class="chip" data-filter="comum">Comum</button><button type="button" class="chip" data-filter="rara">Rara</button><button type="button" class="chip" data-filter="epica">Épica</button><button type="button" class="chip" data-filter="lendaria">Lendária</button><button type="button" class="chip" data-filter="full">FULL</button><button type="button" class="chip" data-filter="diamond">DIAMOND</button></div>
+<p class="count" id="count">Mostrando 72 cartas. Toque numa carta para ampliar.</p>
+
+<main class="grid" id="grid">
+<figure class="card" data-rarity="full" data-search="001/100 kyara, a raposa de fogo full fogo nova das nove chamas">
+<button type="button" class="art-btn" data-slug="kyara" data-title="001/100 — KYARA, A RAPOSA DE FOGO — FULL" aria-label="Ampliar carta KYARA, A RAPOSA DE FOGO">
+<img data-slug="kyara" alt="Carta 001/100 — KYARA, A RAPOSA DE FOGO — FULL" loading="lazy" decoding="async">
+<span class="rar">FULL</span></button>
+<figcaption><strong>001/100 — KYARA, A RAPOSA DE FOGO</strong>
+<span>FULL · Elemento: Fogo</span>
+<span>Poder: Nova das Nove Chamas</span>
+<span>⚔️ Ataque 95 · 🛡️ Defesa 80 · ✨ Magia 99</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="002/100 lume, o vagalume da mata comum luz brilho da floresta">
+<button type="button" class="art-btn" data-slug="lume" data-title="002/100 — LUME, O VAGALUME DA MATA — Comum" aria-label="Ampliar carta LUME, O VAGALUME DA MATA">
+<img data-slug="lume" alt="Carta 002/100 — LUME, O VAGALUME DA MATA — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>002/100 — LUME, O VAGALUME DA MATA</strong>
+<span>Comum · Elemento: Luz</span>
+<span>Poder: Brilho da Floresta</span>
+<span>⚔️ Ataque 30 · 🛡️ Defesa 25 · ✨ Magia 45</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="003/100 bolota, o tatu-bola comum terra escudo redondo">
+<button type="button" class="art-btn" data-slug="bolota" data-title="003/100 — BOLOTA, O TATU-BOLA — Comum" aria-label="Ampliar carta BOLOTA, O TATU-BOLA">
+<img data-slug="bolota" alt="Carta 003/100 — BOLOTA, O TATU-BOLA — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>003/100 — BOLOTA, O TATU-BOLA</strong>
+<span>Comum · Elemento: Terra</span>
+<span>Poder: Escudo Redondo</span>
+<span>⚔️ Ataque 35 · 🛡️ Defesa 60 · ✨ Magia 20</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="004/100 canto, o sabia de cristal comum som cancao do amanhecer">
+<button type="button" class="art-btn" data-slug="canto" data-title="004/100 — CANTO, O SABIÁ DE CRISTAL — Comum" aria-label="Ampliar carta CANTO, O SABIÁ DE CRISTAL">
+<img data-slug="canto" alt="Carta 004/100 — CANTO, O SABIÁ DE CRISTAL — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>004/100 — CANTO, O SABIÁ DE CRISTAL</strong>
+<span>Comum · Elemento: Som</span>
+<span>Poder: Canção do Amanhecer</span>
+<span>⚔️ Ataque 28 · 🛡️ Defesa 30 · ✨ Magia 50</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="005/100 capim, a capivara serena comum agua calma das aguas">
+<button type="button" class="art-btn" data-slug="capim" data-title="005/100 — CAPIM, A CAPIVARA SERENA — Comum" aria-label="Ampliar carta CAPIM, A CAPIVARA SERENA">
+<img data-slug="capim" alt="Carta 005/100 — CAPIM, A CAPIVARA SERENA — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>005/100 — CAPIM, A CAPIVARA SERENA</strong>
+<span>Comum · Elemento: Água</span>
+<span>Poder: Calma das Águas</span>
+<span>⚔️ Ataque 32 · 🛡️ Defesa 55 · ✨ Magia 38</span></figcaption>
+</figure>
+<figure class="card" data-rarity="rara" data-search="006/100 orin, a coruja da lua cheia rara lua olhar do futuro">
+<button type="button" class="art-btn" data-slug="orin" data-title="006/100 — ORIN, A CORUJA DA LUA CHEIA — Rara" aria-label="Ampliar carta ORIN, A CORUJA DA LUA CHEIA">
+<img data-slug="orin" alt="Carta 006/100 — ORIN, A CORUJA DA LUA CHEIA — Rara" loading="lazy" decoding="async">
+<span class="rar">Rara</span></button>
+<figcaption><strong>006/100 — ORIN, A CORUJA DA LUA CHEIA</strong>
+<span>Rara · Elemento: Lua</span>
+<span>Poder: Olhar do Futuro</span>
+<span>⚔️ Ataque 55 · 🛡️ Defesa 50 · ✨ Magia 78</span></figcaption>
+</figure>
+<figure class="card" data-rarity="rara" data-search="007/100 luar, o lobo prateado rara lua uivo da lua">
+<button type="button" class="art-btn" data-slug="luar" data-title="007/100 — LUAR, O LOBO PRATEADO — Rara" aria-label="Ampliar carta LUAR, O LOBO PRATEADO">
+<img data-slug="luar" alt="Carta 007/100 — LUAR, O LOBO PRATEADO — Rara" loading="lazy" decoding="async">
+<span class="rar">Rara</span></button>
+<figcaption><strong>007/100 — LUAR, O LOBO PRATEADO</strong>
+<span>Rara · Elemento: Lua</span>
+<span>Poder: Uivo da Lua</span>
+<span>⚔️ Ataque 72 · 🛡️ Defesa 58 · ✨ Magia 60</span></figcaption>
+</figure>
+<figure class="card" data-rarity="rara" data-search="008/100 serenna, a sereia das aguas claras rara agua canto das cachoeiras">
+<button type="button" class="art-btn" data-slug="serenna" data-title="008/100 — SERENNA, A SEREIA DAS ÁGUAS CLARAS — Rara" aria-label="Ampliar carta SERENNA, A SEREIA DAS ÁGUAS CLARAS">
+<img data-slug="serenna" alt="Carta 008/100 — SERENNA, A SEREIA DAS ÁGUAS CLARAS — Rara" loading="lazy" decoding="async">
+<span class="rar">Rara</span></button>
+<figcaption><strong>008/100 — SERENNA, A SEREIA DAS ÁGUAS CLARAS</strong>
+<span>Rara · Elemento: Água</span>
+<span>Poder: Canto das Cachoeiras</span>
+<span>⚔️ Ataque 58 · 🛡️ Defesa 52 · ✨ Magia 80</span></figcaption>
+</figure>
+<figure class="card" data-rarity="epica" data-search="009/100 glacior, o dragao de gelo epica gelo sopro do inverno eterno">
+<button type="button" class="art-btn" data-slug="glacior" data-title="009/100 — GLACIOR, O DRAGÃO DE GELO — Épica" aria-label="Ampliar carta GLACIOR, O DRAGÃO DE GELO">
+<img data-slug="glacior" alt="Carta 009/100 — GLACIOR, O DRAGÃO DE GELO — Épica" loading="lazy" decoding="async">
+<span class="rar">Épica</span></button>
+<figcaption><strong>009/100 — GLACIOR, O DRAGÃO DE GELO</strong>
+<span>Épica · Elemento: Gelo</span>
+<span>Poder: Sopro do Inverno Eterno</span>
+<span>⚔️ Ataque 88 · 🛡️ Defesa 85 · ✨ Magia 90</span></figcaption>
+</figure>
+<figure class="card" data-rarity="full" data-search="010/100 aurora, a fenix solar full sol renascimento solar">
+<button type="button" class="art-btn" data-slug="aurora" data-title="010/100 — AURORA, A FÊNIX SOLAR — FULL" aria-label="Ampliar carta AURORA, A FÊNIX SOLAR">
+<img data-slug="aurora" alt="Carta 010/100 — AURORA, A FÊNIX SOLAR — FULL" loading="lazy" decoding="async">
+<span class="rar">FULL</span></button>
+<figcaption><strong>010/100 — AURORA, A FÊNIX SOLAR</strong>
+<span>FULL · Elemento: Sol</span>
+<span>Poder: Renascimento Solar</span>
+<span>⚔️ Ataque 90 · 🛡️ Defesa 70 · ✨ Magia 94</span></figcaption>
+</figure>
+<figure class="card" data-rarity="full" data-search="011/100 mare ancia, a tartaruga dos oceanos full oceano memoria dos mares">
+<button type="button" class="art-btn" data-slug="mare-ancia" data-title="011/100 — MARÉ ANCIÃ, A TARTARUGA DOS OCEANOS — FULL" aria-label="Ampliar carta MARÉ ANCIÃ, A TARTARUGA DOS OCEANOS">
+<img data-slug="mare-ancia" alt="Carta 011/100 — MARÉ ANCIÃ, A TARTARUGA DOS OCEANOS — FULL" loading="lazy" decoding="async">
+<span class="rar">FULL</span></button>
+<figcaption><strong>011/100 — MARÉ ANCIÃ, A TARTARUGA DOS OCEANOS</strong>
+<span>FULL · Elemento: Oceano</span>
+<span>Poder: Memória dos Mares</span>
+<span>⚔️ Ataque 82 · 🛡️ Defesa 99 · ✨ Magia 95</span></figcaption>
+</figure>
+<figure class="card" data-rarity="full" data-search="012/100 aurex, o dragao celestial full cosmos luz do universo">
+<button type="button" class="art-btn" data-slug="aurex" data-title="012/100 — AUREX, O DRAGÃO CELESTIAL — FULL" aria-label="Ampliar carta AUREX, O DRAGÃO CELESTIAL">
+<img data-slug="aurex" alt="Carta 012/100 — AUREX, O DRAGÃO CELESTIAL — FULL" loading="lazy" decoding="async">
+<span class="rar">FULL</span></button>
+<figcaption><strong>012/100 — AUREX, O DRAGÃO CELESTIAL</strong>
+<span>FULL · Elemento: Cosmos</span>
+<span>Poder: Luz do Universo</span>
+<span>⚔️ Ataque 100 · 🛡️ Defesa 100 · ✨ Magia 100</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="013/100 pingo, o sapinho da chuva comum agua salto da chuva">
+<button type="button" class="art-btn" data-slug="pingo" data-title="013/100 — PINGO, O SAPINHO DA CHUVA — Comum" aria-label="Ampliar carta PINGO, O SAPINHO DA CHUVA">
+<img data-slug="pingo" alt="Carta 013/100 — PINGO, O SAPINHO DA CHUVA — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>013/100 — PINGO, O SAPINHO DA CHUVA</strong>
+<span>Comum · Elemento: Água</span>
+<span>Poder: Salto da Chuva</span>
+<span>⚔️ Ataque 34 · 🛡️ Defesa 42 · ✨ Magia 48</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="014/100 brisa, a andorinha do vento comum vento voo leve">
+<button type="button" class="art-btn" data-slug="brisa" data-title="014/100 — BRISA, A ANDORINHA DO VENTO — Comum" aria-label="Ampliar carta BRISA, A ANDORINHA DO VENTO">
+<img data-slug="brisa" alt="Carta 014/100 — BRISA, A ANDORINHA DO VENTO — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>014/100 — BRISA, A ANDORINHA DO VENTO</strong>
+<span>Comum · Elemento: Vento</span>
+<span>Poder: Voo Leve</span>
+<span>⚔️ Ataque 38 · 🛡️ Defesa 30 · ✨ Magia 46</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="015/100 tico, o esquilo das nozes comum natureza chuva de nozes">
+<button type="button" class="art-btn" data-slug="tico" data-title="015/100 — TICO, O ESQUILO DAS NOZES — Comum" aria-label="Ampliar carta TICO, O ESQUILO DAS NOZES">
+<img data-slug="tico" alt="Carta 015/100 — TICO, O ESQUILO DAS NOZES — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>015/100 — TICO, O ESQUILO DAS NOZES</strong>
+<span>Comum · Elemento: Natureza</span>
+<span>Poder: Chuva de Nozes</span>
+<span>⚔️ Ataque 36 · 🛡️ Defesa 40 · ✨ Magia 35</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="016/100 mel, a abelhinha dourada comum natureza doce protecao">
+<button type="button" class="art-btn" data-slug="mel" data-title="016/100 — MEL, A ABELHINHA DOURADA — Comum" aria-label="Ampliar carta MEL, A ABELHINHA DOURADA">
+<img data-slug="mel" alt="Carta 016/100 — MEL, A ABELHINHA DOURADA — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>016/100 — MEL, A ABELHINHA DOURADA</strong>
+<span>Comum · Elemento: Natureza</span>
+<span>Poder: Doce Proteção</span>
+<span>⚔️ Ataque 32 · 🛡️ Defesa 38 · ✨ Magia 52</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="017/100 nino, o peixinho coral comum agua bolhas coloridas">
+<button type="button" class="art-btn" data-slug="nino" data-title="017/100 — NINO, O PEIXINHO CORAL — Comum" aria-label="Ampliar carta NINO, O PEIXINHO CORAL">
+<img data-slug="nino" alt="Carta 017/100 — NINO, O PEIXINHO CORAL — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>017/100 — NINO, O PEIXINHO CORAL</strong>
+<span>Comum · Elemento: Água</span>
+<span>Poder: Bolhas Coloridas</span>
+<span>⚔️ Ataque 30 · 🛡️ Defesa 45 · ✨ Magia 50</span></figcaption>
+</figure>
+<figure class="card" data-rarity="rara" data-search="018/100 ambar, a onca do cerrado rara terra olhos de ambar">
+<button type="button" class="art-btn" data-slug="ambar" data-title="018/100 — ÂMBAR, A ONÇA DO CERRADO — Rara" aria-label="Ampliar carta ÂMBAR, A ONÇA DO CERRADO">
+<img data-slug="ambar" alt="Carta 018/100 — ÂMBAR, A ONÇA DO CERRADO — Rara" loading="lazy" decoding="async">
+<span class="rar">Rara</span></button>
+<figcaption><strong>018/100 — ÂMBAR, A ONÇA DO CERRADO</strong>
+<span>Rara · Elemento: Terra</span>
+<span>Poder: Olhos de Âmbar</span>
+<span>⚔️ Ataque 68 · 🛡️ Defesa 62 · ✨ Magia 66</span></figcaption>
+</figure>
+<figure class="card" data-rarity="rara" data-search="019/100 yuna, a garca da nevoa rara vento danca da nevoa">
+<button type="button" class="art-btn" data-slug="yuna" data-title="019/100 — YUNA, A GARÇA DA NÉVOA — Rara" aria-label="Ampliar carta YUNA, A GARÇA DA NÉVOA">
+<img data-slug="yuna" alt="Carta 019/100 — YUNA, A GARÇA DA NÉVOA — Rara" loading="lazy" decoding="async">
+<span class="rar">Rara</span></button>
+<figcaption><strong>019/100 — YUNA, A GARÇA DA NÉVOA</strong>
+<span>Rara · Elemento: Vento</span>
+<span>Poder: Dança da Névoa</span>
+<span>⚔️ Ataque 60 · 🛡️ Defesa 55 · ✨ Magia 82</span></figcaption>
+</figure>
+<figure class="card" data-rarity="rara" data-search="020/100 onix, o cavalo da noite rara sombra galope silencioso">
+<button type="button" class="art-btn" data-slug="onix" data-title="020/100 — ÔNIX, O CAVALO DA NOITE — Rara" aria-label="Ampliar carta ÔNIX, O CAVALO DA NOITE">
+<img data-slug="onix" alt="Carta 020/100 — ÔNIX, O CAVALO DA NOITE — Rara" loading="lazy" decoding="async">
+<span class="rar">Rara</span></button>
+<figcaption><strong>020/100 — ÔNIX, O CAVALO DA NOITE</strong>
+<span>Rara · Elemento: Sombra</span>
+<span>Poder: Galope Silencioso</span>
+<span>⚔️ Ataque 74 · 🛡️ Defesa 60 · ✨ Magia 72</span></figcaption>
+</figure>
+<figure class="card" data-rarity="epica" data-search="021/100 ignis, o leao vulcanico epica fogo rugido de lava">
+<button type="button" class="art-btn" data-slug="ignis" data-title="021/100 — IGNIS, O LEÃO VULCÂNICO — Épica" aria-label="Ampliar carta IGNIS, O LEÃO VULCÂNICO">
+<img data-slug="ignis" alt="Carta 021/100 — IGNIS, O LEÃO VULCÂNICO — Épica" loading="lazy" decoding="async">
+<span class="rar">Épica</span></button>
+<figcaption><strong>021/100 — IGNIS, O LEÃO VULCÂNICO</strong>
+<span>Épica · Elemento: Fogo</span>
+<span>Poder: Rugido de Lava</span>
+<span>⚔️ Ataque 92 · 🛡️ Defesa 84 · ✨ Magia 88</span></figcaption>
+</figure>
+<figure class="card" data-rarity="epica" data-search="022/100 astra, a baleia das estrelas epica cosmos canto orbital">
+<button type="button" class="art-btn" data-slug="astra" data-title="022/100 — ASTRA, A BALEIA DAS ESTRELAS — Épica" aria-label="Ampliar carta ASTRA, A BALEIA DAS ESTRELAS">
+<img data-slug="astra" alt="Carta 022/100 — ASTRA, A BALEIA DAS ESTRELAS — Épica" loading="lazy" decoding="async">
+<span class="rar">Épica</span></button>
+<figcaption><strong>022/100 — ASTRA, A BALEIA DAS ESTRELAS</strong>
+<span>Épica · Elemento: Cosmos</span>
+<span>Poder: Canto Orbital</span>
+<span>⚔️ Ataque 86 · 🛡️ Defesa 90 · ✨ Magia 96</span></figcaption>
+</figure>
+<figure class="card" data-rarity="full" data-search="023/100 solara, a rainha do amanhecer full luz coroa do sol nascente">
+<button type="button" class="art-btn" data-slug="solara" data-title="023/100 — SOLARA, A RAINHA DO AMANHECER — FULL" aria-label="Ampliar carta SOLARA, A RAINHA DO AMANHECER">
+<img data-slug="solara" alt="Carta 023/100 — SOLARA, A RAINHA DO AMANHECER — FULL" loading="lazy" decoding="async">
+<span class="rar">FULL</span></button>
+<figcaption><strong>023/100 — SOLARA, A RAINHA DO AMANHECER</strong>
+<span>FULL · Elemento: Luz</span>
+<span>Poder: Coroa do Sol Nascente</span>
+<span>⚔️ Ataque 96 · 🛡️ Defesa 88 · ✨ Magia 98</span></figcaption>
+</figure>
+<figure class="card" data-rarity="full" data-search="024/100 rei leonar, o leao majestoso full luz rugido real">
+<button type="button" class="art-btn" data-slug="rei-leonar" data-title="024/100 — REI LEONAR, O LEÃO MAJESTOSO — FULL" aria-label="Ampliar carta REI LEONAR, O LEÃO MAJESTOSO">
+<img data-slug="rei-leonar" alt="Carta 024/100 — REI LEONAR, O LEÃO MAJESTOSO — FULL" loading="lazy" decoding="async">
+<span class="rar">FULL</span></button>
+<figcaption><strong>024/100 — REI LEONAR, O LEÃO MAJESTOSO</strong>
+<span>FULL · Elemento: Luz</span>
+<span>Poder: Rugido Real</span>
+<span>⚔️ Ataque 100 · 🛡️ Defesa 100 · ✨ Magia 100</span></figcaption>
+</figure>
+<figure class="card" data-rarity="epica" data-search="025/100 aguiarium, a aguia imperial epica fogo mergulho imperial">
+<button type="button" class="art-btn" data-slug="aguiarium" data-title="025/100 — AGUIARIUM, A ÁGUIA IMPERIAL — Épica" aria-label="Ampliar carta AGUIARIUM, A ÁGUIA IMPERIAL">
+<img data-slug="aguiarium" alt="Carta 025/100 — AGUIARIUM, A ÁGUIA IMPERIAL — Épica" loading="lazy" decoding="async">
+<span class="rar">Épica</span></button>
+<figcaption><strong>025/100 — AGUIARIUM, A ÁGUIA IMPERIAL</strong>
+<span>Épica · Elemento: Fogo</span>
+<span>Poder: Mergulho Imperial</span>
+<span>⚔️ Ataque 94 · 🛡️ Defesa 72 · ✨ Magia 88</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="026/100 teo, o aprendiz de mago comum arcano faisca arcana">
+<button type="button" class="art-btn" data-slug="teo" data-title="026/100 — TÉO, O APRENDIZ DE MAGO — Comum" aria-label="Ampliar carta TÉO, O APRENDIZ DE MAGO">
+<img data-slug="teo" alt="Carta 026/100 — TÉO, O APRENDIZ DE MAGO — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>026/100 — TÉO, O APRENDIZ DE MAGO</strong>
+<span>Comum · Elemento: Arcano</span>
+<span>Poder: Faísca Arcana</span>
+<span>⚔️ Ataque 42 · 🛡️ Defesa 40 · ✨ Magia 62</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="027/100 lina, a ninfa do riacho comum agua danca do riacho">
+<button type="button" class="art-btn" data-slug="lina" data-title="027/100 — LINA, A NINFA DO RIACHO — Comum" aria-label="Ampliar carta LINA, A NINFA DO RIACHO">
+<img data-slug="lina" alt="Carta 027/100 — LINA, A NINFA DO RIACHO — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>027/100 — LINA, A NINFA DO RIACHO</strong>
+<span>Comum · Elemento: Água</span>
+<span>Poder: Dança do Riacho</span>
+<span>⚔️ Ataque 40 · 🛡️ Defesa 45 · ✨ Magia 58</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="028/100 bento, o escudeiro valente comum terra escudo da vila">
+<button type="button" class="art-btn" data-slug="bento" data-title="028/100 — BENTO, O ESCUDEIRO VALENTE — Comum" aria-label="Ampliar carta BENTO, O ESCUDEIRO VALENTE">
+<img data-slug="bento" alt="Carta 028/100 — BENTO, O ESCUDEIRO VALENTE — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>028/100 — BENTO, O ESCUDEIRO VALENTE</strong>
+<span>Comum · Elemento: Terra</span>
+<span>Poder: Escudo da Vila</span>
+<span>⚔️ Ataque 55 · 🛡️ Defesa 62 · ✨ Magia 25</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="029/100 flora, a ninfa das petalas comum natureza chuva de petalas">
+<button type="button" class="art-btn" data-slug="flora" data-title="029/100 — FLORA, A NINFA DAS PÉTALAS — Comum" aria-label="Ampliar carta FLORA, A NINFA DAS PÉTALAS">
+<img data-slug="flora" alt="Carta 029/100 — FLORA, A NINFA DAS PÉTALAS — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>029/100 — FLORA, A NINFA DAS PÉTALAS</strong>
+<span>Comum · Elemento: Natureza</span>
+<span>Poder: Chuva de Pétalas</span>
+<span>⚔️ Ataque 38 · 🛡️ Defesa 42 · ✨ Magia 60</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="030/100 rui, o arqueiro da vila comum vento flecha certeira">
+<button type="button" class="art-btn" data-slug="rui" data-title="030/100 — RUI, O ARQUEIRO DA VILA — Comum" aria-label="Ampliar carta RUI, O ARQUEIRO DA VILA">
+<img data-slug="rui" alt="Carta 030/100 — RUI, O ARQUEIRO DA VILA — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>030/100 — RUI, O ARQUEIRO DA VILA</strong>
+<span>Comum · Elemento: Vento</span>
+<span>Poder: Flecha Certeira</span>
+<span>⚔️ Ataque 58 · 🛡️ Defesa 40 · ✨ Magia 30</span></figcaption>
+</figure>
+<figure class="card" data-rarity="rara" data-search="031/100 lunara, a feiticeira da lua rara lua eclipse prateado">
+<button type="button" class="art-btn" data-slug="lunara" data-title="031/100 — LUNARA, A FEITICEIRA DA LUA — Rara" aria-label="Ampliar carta LUNARA, A FEITICEIRA DA LUA">
+<img data-slug="lunara" alt="Carta 031/100 — LUNARA, A FEITICEIRA DA LUA — Rara" loading="lazy" decoding="async">
+<span class="rar">Rara</span></button>
+<figcaption><strong>031/100 — LUNARA, A FEITICEIRA DA LUA</strong>
+<span>Rara · Elemento: Lua</span>
+<span>Poder: Eclipse Prateado</span>
+<span>⚔️ Ataque 70 · 🛡️ Defesa 64 · ✨ Magia 90</span></figcaption>
+</figure>
+<figure class="card" data-rarity="rara" data-search="032/100 kael, o cavaleiro do amanhecer rara luz espada do sol nascente">
+<button type="button" class="art-btn" data-slug="kael" data-title="032/100 — KAEL, O CAVALEIRO DO AMANHECER — Rara" aria-label="Ampliar carta KAEL, O CAVALEIRO DO AMANHECER">
+<img data-slug="kael" alt="Carta 032/100 — KAEL, O CAVALEIRO DO AMANHECER — Rara" loading="lazy" decoding="async">
+<span class="rar">Rara</span></button>
+<figcaption><strong>032/100 — KAEL, O CAVALEIRO DO AMANHECER</strong>
+<span>Rara · Elemento: Luz</span>
+<span>Poder: Espada do Sol Nascente</span>
+<span>⚔️ Ataque 84 · 🛡️ Defesa 80 · ✨ Magia 55</span></figcaption>
+</figure>
+<figure class="card" data-rarity="rara" data-search="033/100 naia, a ninfa das lagoas rara agua canto das aguas">
+<button type="button" class="art-btn" data-slug="naia" data-title="033/100 — NAIÁ, A NINFA DAS LAGOAS — Rara" aria-label="Ampliar carta NAIÁ, A NINFA DAS LAGOAS">
+<img data-slug="naia" alt="Carta 033/100 — NAIÁ, A NINFA DAS LAGOAS — Rara" loading="lazy" decoding="async">
+<span class="rar">Rara</span></button>
+<figcaption><strong>033/100 — NAIÁ, A NINFA DAS LAGOAS</strong>
+<span>Rara · Elemento: Água</span>
+<span>Poder: Canto das Águas</span>
+<span>⚔️ Ataque 62 · 🛡️ Defesa 68 · ✨ Magia 88</span></figcaption>
+</figure>
+<figure class="card" data-rarity="epica" data-search="034/100 vespera, a maga das sombras epica sombra veu da meia-noite">
+<button type="button" class="art-btn" data-slug="vespera" data-title="034/100 — VÉSPERA, A MAGA DAS SOMBRAS — Épica" aria-label="Ampliar carta VÉSPERA, A MAGA DAS SOMBRAS">
+<img data-slug="vespera" alt="Carta 034/100 — VÉSPERA, A MAGA DAS SOMBRAS — Épica" loading="lazy" decoding="async">
+<span class="rar">Épica</span></button>
+<figcaption><strong>034/100 — VÉSPERA, A MAGA DAS SOMBRAS</strong>
+<span>Épica · Elemento: Sombra</span>
+<span>Poder: Véu da Meia-Noite</span>
+<span>⚔️ Ataque 93 · 🛡️ Defesa 76 · ✨ Magia 95</span></figcaption>
+</figure>
+<figure class="card" data-rarity="epica" data-search="035/100 astrid, a valquiria do norte epica gelo lanca da aurora">
+<button type="button" class="art-btn" data-slug="astrid" data-title="035/100 — ASTRID, A VALQUÍRIA DO NORTE — Épica" aria-label="Ampliar carta ASTRID, A VALQUÍRIA DO NORTE">
+<img data-slug="astrid" alt="Carta 035/100 — ASTRID, A VALQUÍRIA DO NORTE — Épica" loading="lazy" decoding="async">
+<span class="rar">Épica</span></button>
+<figcaption><strong>035/100 — ASTRID, A VALQUÍRIA DO NORTE</strong>
+<span>Épica · Elemento: Gelo</span>
+<span>Poder: Lança da Aurora</span>
+<span>⚔️ Ataque 95 · 🛡️ Defesa 86 · ✨ Magia 78</span></figcaption>
+</figure>
+<figure class="card" data-rarity="lendaria" data-search="036/100 eldrin, o arquimago ancestral lendaria arcano grimorio eterno">
+<button type="button" class="art-btn" data-slug="eldrin" data-title="036/100 — ELDRIN, O ARQUIMAGO ANCESTRAL — Lendária" aria-label="Ampliar carta ELDRIN, O ARQUIMAGO ANCESTRAL">
+<img data-slug="eldrin" alt="Carta 036/100 — ELDRIN, O ARQUIMAGO ANCESTRAL — Lendária" loading="lazy" decoding="async">
+<span class="rar">Lendária</span></button>
+<figcaption><strong>036/100 — ELDRIN, O ARQUIMAGO ANCESTRAL</strong>
+<span>Lendária · Elemento: Arcano</span>
+<span>Poder: Grimório Eterno</span>
+<span>⚔️ Ataque 92 · 🛡️ Defesa 88 · ✨ Magia 99</span></figcaption>
+</figure>
+<figure class="card" data-rarity="full" data-search="037/100 serafina, a rainha maga suprema full cosmos coroa das mil estrelas">
+<button type="button" class="art-btn" data-slug="serafina" data-title="037/100 — SERAFINA, A RAINHA MAGA SUPREMA — FULL" aria-label="Ampliar carta SERAFINA, A RAINHA MAGA SUPREMA">
+<img data-slug="serafina" alt="Carta 037/100 — SERAFINA, A RAINHA MAGA SUPREMA — FULL" loading="lazy" decoding="async">
+<span class="rar">FULL</span></button>
+<figcaption><strong>037/100 — SERAFINA, A RAINHA MAGA SUPREMA</strong>
+<span>FULL · Elemento: Cosmos</span>
+<span>Poder: Coroa das Mil Estrelas</span>
+<span>⚔️ Ataque 98 · 🛡️ Defesa 94 · ✨ Magia 100</span></figcaption>
+</figure>
+<figure class="card" data-rarity="diamond" data-search="038/100 diamantis, o dragao eterno diamond diamante coracao de diamante">
+<button type="button" class="art-btn" data-slug="diamantis" data-title="038/100 — DIAMANTIS, O DRAGÃO ETERNO — DIAMOND" aria-label="Ampliar carta DIAMANTIS, O DRAGÃO ETERNO">
+<img data-slug="diamantis" alt="Carta 038/100 — DIAMANTIS, O DRAGÃO ETERNO — DIAMOND" loading="lazy" decoding="async">
+<span class="rar">DIAMOND</span></button>
+<figcaption><strong>038/100 — DIAMANTIS, O DRAGÃO ETERNO</strong>
+<span>DIAMOND · Elemento: Diamante</span>
+<span>Poder: Coração de Diamante</span>
+<span>⚔️ Ataque 100 · 🛡️ Defesa 100 · ✨ Magia 100</span></figcaption>
+</figure>
+<figure class="card" data-rarity="diamond" data-search="039/100 a feiticeira de diamante — a unica diamond cristal alma de cristal">
+<button type="button" class="art-btn" data-slug="feiticeira-de-diamante" data-title="039/100 — A FEITICEIRA DE DIAMANTE — A ÚNICA — DIAMOND" aria-label="Ampliar carta A FEITICEIRA DE DIAMANTE — A ÚNICA">
+<img data-slug="feiticeira-de-diamante" alt="Carta 039/100 — A FEITICEIRA DE DIAMANTE — A ÚNICA — DIAMOND" loading="lazy" decoding="async">
+<span class="rar">DIAMOND</span></button>
+<figcaption><strong>039/100 — A FEITICEIRA DE DIAMANTE — A ÚNICA</strong>
+<span>DIAMOND · Elemento: Cristal</span>
+<span>Poder: Alma de Cristal</span>
+<span>⚔️ Ataque 100 · 🛡️ Defesa 100 · ✨ Magia 100</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="040/100 pezinho, o guardiao da mata comum natureza pegadas trocadas">
+<button type="button" class="art-btn" data-slug="pezinho" data-title="040/100 — PEZINHO, O GUARDIÃO DA MATA — Comum" aria-label="Ampliar carta PEZINHO, O GUARDIÃO DA MATA">
+<img data-slug="pezinho" alt="Carta 040/100 — PEZINHO, O GUARDIÃO DA MATA — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>040/100 — PEZINHO, O GUARDIÃO DA MATA</strong>
+<span>Comum · Elemento: Natureza</span>
+<span>Poder: Pegadas Trocadas</span>
+<span>⚔️ Ataque 44 · 🛡️ Defesa 48 · ✨ Magia 55</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="041/100 marina, a pirata do farol comum agua mapa do tesouro">
+<button type="button" class="art-btn" data-slug="marina" data-title="041/100 — MARINA, A PIRATA DO FAROL — Comum" aria-label="Ampliar carta MARINA, A PIRATA DO FAROL">
+<img data-slug="marina" alt="Carta 041/100 — MARINA, A PIRATA DO FAROL — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>041/100 — MARINA, A PIRATA DO FAROL</strong>
+<span>Comum · Elemento: Água</span>
+<span>Poder: Mapa do Tesouro</span>
+<span>⚔️ Ataque 48 · 🛡️ Defesa 42 · ✨ Magia 38</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="042/100 bipp, o robo ajudante comum tecnologia reparos relampago">
+<button type="button" class="art-btn" data-slug="bipp" data-title="042/100 — BIPP, O ROBÔ AJUDANTE — Comum" aria-label="Ampliar carta BIPP, O ROBÔ AJUDANTE">
+<img data-slug="bipp" alt="Carta 042/100 — BIPP, O ROBÔ AJUDANTE — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>042/100 — BIPP, O ROBÔ AJUDANTE</strong>
+<span>Comum · Elemento: Tecnologia</span>
+<span>Poder: Reparos Relâmpago</span>
+<span>⚔️ Ataque 45 · 🛡️ Defesa 58 · ✨ Magia 50</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="043/100 nina, a bruxinha das bolhas comum arcano pocao de bolhas">
+<button type="button" class="art-btn" data-slug="nina" data-title="043/100 — NINA, A BRUXINHA DAS BOLHAS — Comum" aria-label="Ampliar carta NINA, A BRUXINHA DAS BOLHAS">
+<img data-slug="nina" alt="Carta 043/100 — NINA, A BRUXINHA DAS BOLHAS — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>043/100 — NINA, A BRUXINHA DAS BOLHAS</strong>
+<span>Comum · Elemento: Arcano</span>
+<span>Poder: Poção de Bolhas</span>
+<span>⚔️ Ataque 40 · 🛡️ Defesa 44 · ✨ Magia 64</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="044/100 caco, o macaquinho acrobata comum natureza salto nas copas">
+<button type="button" class="art-btn" data-slug="caco" data-title="044/100 — CACO, O MACAQUINHO ACROBATA — Comum" aria-label="Ampliar carta CACO, O MACAQUINHO ACROBATA">
+<img data-slug="caco" alt="Carta 044/100 — CACO, O MACAQUINHO ACROBATA — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>044/100 — CACO, O MACAQUINHO ACROBATA</strong>
+<span>Comum · Elemento: Natureza</span>
+<span>Poder: Salto nas Copas</span>
+<span>⚔️ Ataque 50 · 🛡️ Defesa 38 · ✨ Magia 35</span></figcaption>
+</figure>
+<figure class="card" data-rarity="rara" data-search="045/100 dante, o cacador de sombras rara sombra flecha de prata">
+<button type="button" class="art-btn" data-slug="dante" data-title="045/100 — DANTE, O CAÇADOR DE SOMBRAS — Rara" aria-label="Ampliar carta DANTE, O CAÇADOR DE SOMBRAS">
+<img data-slug="dante" alt="Carta 045/100 — DANTE, O CAÇADOR DE SOMBRAS — Rara" loading="lazy" decoding="async">
+<span class="rar">Rara</span></button>
+<figcaption><strong>045/100 — DANTE, O CAÇADOR DE SOMBRAS</strong>
+<span>Rara · Elemento: Sombra</span>
+<span>Poder: Flecha de Prata</span>
+<span>⚔️ Ataque 78 · 🛡️ Defesa 66 · ✨ Magia 70</span></figcaption>
+</figure>
+<figure class="card" data-rarity="rara" data-search="046/100 ayla, a domadora de dragoes rara fogo vinculo de chamas">
+<button type="button" class="art-btn" data-slug="ayla" data-title="046/100 — AYLA, A DOMADORA DE DRAGÕES — Rara" aria-label="Ampliar carta AYLA, A DOMADORA DE DRAGÕES">
+<img data-slug="ayla" alt="Carta 046/100 — AYLA, A DOMADORA DE DRAGÕES — Rara" loading="lazy" decoding="async">
+<span class="rar">Rara</span></button>
+<figcaption><strong>046/100 — AYLA, A DOMADORA DE DRAGÕES</strong>
+<span>Rara · Elemento: Fogo</span>
+<span>Poder: Vínculo de Chamas</span>
+<span>⚔️ Ataque 76 · 🛡️ Defesa 70 · ✨ Magia 84</span></figcaption>
+</figure>
+<figure class="card" data-rarity="rara" data-search="047/100 mestre bambu, o monge do vento rara vento palma do vendaval">
+<button type="button" class="art-btn" data-slug="mestre-bambu" data-title="047/100 — MESTRE BAMBU, O MONGE DO VENTO — Rara" aria-label="Ampliar carta MESTRE BAMBU, O MONGE DO VENTO">
+<img data-slug="mestre-bambu" alt="Carta 047/100 — MESTRE BAMBU, O MONGE DO VENTO — Rara" loading="lazy" decoding="async">
+<span class="rar">Rara</span></button>
+<figcaption><strong>047/100 — MESTRE BAMBU, O MONGE DO VENTO</strong>
+<span>Rara · Elemento: Vento</span>
+<span>Poder: Palma do Vendaval</span>
+<span>⚔️ Ataque 80 · 🛡️ Defesa 78 · ✨ Magia 72</span></figcaption>
+</figure>
+<figure class="card" data-rarity="rara" data-search="048/100 iris, a alquimista das cores rara arcano elixir prismatico">
+<button type="button" class="art-btn" data-slug="iris" data-title="048/100 — ÍRIS, A ALQUIMISTA DAS CORES — Rara" aria-label="Ampliar carta ÍRIS, A ALQUIMISTA DAS CORES">
+<img data-slug="iris" alt="Carta 048/100 — ÍRIS, A ALQUIMISTA DAS CORES — Rara" loading="lazy" decoding="async">
+<span class="rar">Rara</span></button>
+<figcaption><strong>048/100 — ÍRIS, A ALQUIMISTA DAS CORES</strong>
+<span>Rara · Elemento: Arcano</span>
+<span>Poder: Elixir Prismático</span>
+<span>⚔️ Ataque 66 · 🛡️ Defesa 64 · ✨ Magia 92</span></figcaption>
+</figure>
+<figure class="card" data-rarity="epica" data-search="049/100 violeta, a rainha do crepusculo epica sombra coroa do eclipse">
+<button type="button" class="art-btn" data-slug="violeta" data-title="049/100 — VIOLETA, A RAINHA DO CREPÚSCULO — Épica" aria-label="Ampliar carta VIOLETA, A RAINHA DO CREPÚSCULO">
+<img data-slug="violeta" alt="Carta 049/100 — VIOLETA, A RAINHA DO CREPÚSCULO — Épica" loading="lazy" decoding="async">
+<span class="rar">Épica</span></button>
+<figcaption><strong>049/100 — VIOLETA, A RAINHA DO CREPÚSCULO</strong>
+<span>Épica · Elemento: Sombra</span>
+<span>Poder: Coroa do Eclipse</span>
+<span>⚔️ Ataque 94 · 🛡️ Defesa 84 · ✨ Magia 97</span></figcaption>
+</figure>
+<figure class="card" data-rarity="epica" data-search="050/100 tita de ametista, o colosso roxo epica terra punho de ametista">
+<button type="button" class="art-btn" data-slug="titan-de-ametista" data-title="050/100 — TITÃ DE AMETISTA, O COLOSSO ROXO — Épica" aria-label="Ampliar carta TITÃ DE AMETISTA, O COLOSSO ROXO">
+<img data-slug="titan-de-ametista" alt="Carta 050/100 — TITÃ DE AMETISTA, O COLOSSO ROXO — Épica" loading="lazy" decoding="async">
+<span class="rar">Épica</span></button>
+<figcaption><strong>050/100 — TITÃ DE AMETISTA, O COLOSSO ROXO</strong>
+<span>Épica · Elemento: Terra</span>
+<span>Poder: Punho de Ametista</span>
+<span>⚔️ Ataque 97 · 🛡️ Defesa 95 · ✨ Magia 82</span></figcaption>
+</figure>
+<figure class="card" data-rarity="lendaria" data-search="051/100 boitata primevo, a serpente de fogo eterno lendaria fogo olhar da floresta viva">
+<button type="button" class="art-btn" data-slug="boitata-primevo" data-title="051/100 — BOITATÁ PRIMEVO, A SERPENTE DE FOGO ETERNO — Lendária" aria-label="Ampliar carta BOITATÁ PRIMEVO, A SERPENTE DE FOGO ETERNO">
+<img data-slug="boitata-primevo" alt="Carta 051/100 — BOITATÁ PRIMEVO, A SERPENTE DE FOGO ETERNO — Lendária" loading="lazy" decoding="async">
+<span class="rar">Lendária</span></button>
+<figcaption><strong>051/100 — BOITATÁ PRIMEVO, A SERPENTE DE FOGO ETERNO</strong>
+<span>Lendária · Elemento: Fogo</span>
+<span>Poder: Olhar da Floresta Viva</span>
+<span>⚔️ Ataque 98 · 🛡️ Defesa 90 · ✨ Magia 96</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="053/100 mimo, o ourico alfaiate comum terra ponto magico">
+<button type="button" class="art-btn" data-slug="mimo" data-title="053/100 — MIMO, O OURIÇO ALFAIATE — Comum" aria-label="Ampliar carta MIMO, O OURIÇO ALFAIATE">
+<img data-slug="mimo" alt="Carta 053/100 — MIMO, O OURIÇO ALFAIATE — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>053/100 — MIMO, O OURIÇO ALFAIATE</strong>
+<span>Comum · Elemento: Terra</span>
+<span>Poder: Ponto Mágico</span>
+<span>⚔️ Ataque 36 · 🛡️ Defesa 54 · ✨ Magia 42</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="054/100 pipoca, o guanaco cozinheiro comum fogo sopa da coragem">
+<button type="button" class="art-btn" data-slug="pipoca" data-title="054/100 — PIPOCA, O GUANACO COZINHEIRO — Comum" aria-label="Ampliar carta PIPOCA, O GUANACO COZINHEIRO">
+<img data-slug="pipoca" alt="Carta 054/100 — PIPOCA, O GUANACO COZINHEIRO — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>054/100 — PIPOCA, O GUANACO COZINHEIRO</strong>
+<span>Comum · Elemento: Fogo</span>
+<span>Poder: Sopa da Coragem</span>
+<span>⚔️ Ataque 38 · 🛡️ Defesa 46 · ✨ Magia 50</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="055/100 gota, o polvo pintor comum agua tinta de arco-iris">
+<button type="button" class="art-btn" data-slug="gota" data-title="055/100 — GOTA, O POLVO PINTOR — Comum" aria-label="Ampliar carta GOTA, O POLVO PINTOR">
+<img data-slug="gota" alt="Carta 055/100 — GOTA, O POLVO PINTOR — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>055/100 — GOTA, O POLVO PINTOR</strong>
+<span>Comum · Elemento: Água</span>
+<span>Poder: Tinta de Arco-Íris</span>
+<span>⚔️ Ataque 34 · 🛡️ Defesa 42 · ✨ Magia 58</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="056/100 faisca, o beija-flor carteiro comum vento entrega veloz">
+<button type="button" class="art-btn" data-slug="faisca" data-title="056/100 — FAÍSCA, O BEIJA-FLOR CARTEIRO — Comum" aria-label="Ampliar carta FAÍSCA, O BEIJA-FLOR CARTEIRO">
+<img data-slug="faisca" alt="Carta 056/100 — FAÍSCA, O BEIJA-FLOR CARTEIRO — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>056/100 — FAÍSCA, O BEIJA-FLOR CARTEIRO</strong>
+<span>Comum · Elemento: Vento</span>
+<span>Poder: Entrega Veloz</span>
+<span>⚔️ Ataque 40 · 🛡️ Defesa 35 · ✨ Magia 52</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="057/100 zefa, a formiga ferreira comum terra faisca de ouro">
+<button type="button" class="art-btn" data-slug="zefa" data-title="057/100 — ZÉFA, A FORMIGA FERREIRA — Comum" aria-label="Ampliar carta ZÉFA, A FORMIGA FERREIRA">
+<img data-slug="zefa" alt="Carta 057/100 — ZÉFA, A FORMIGA FERREIRA — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>057/100 — ZÉFA, A FORMIGA FERREIRA</strong>
+<span>Comum · Elemento: Terra</span>
+<span>Poder: Faísca de Ouro</span>
+<span>⚔️ Ataque 49 · 🛡️ Defesa 56 · ✨ Magia 30</span></figcaption>
+</figure>
+<figure class="card" data-rarity="rara" data-search="058/100 ziral, o corvo das runas rara sombra voo das runas">
+<button type="button" class="art-btn" data-slug="ziral" data-title="058/100 — ZIRAL, O CORVO DAS RUNAS — Rara" aria-label="Ampliar carta ZIRAL, O CORVO DAS RUNAS">
+<img data-slug="ziral" alt="Carta 058/100 — ZIRAL, O CORVO DAS RUNAS — Rara" loading="lazy" decoding="async">
+<span class="rar">Rara</span></button>
+<figcaption><strong>058/100 — ZIRAL, O CORVO DAS RUNAS</strong>
+<span>Rara · Elemento: Sombra</span>
+<span>Poder: Voo das Runas</span>
+<span>⚔️ Ataque 68 · 🛡️ Defesa 60 · ✨ Magia 82</span></figcaption>
+</figure>
+<figure class="card" data-rarity="rara" data-search="059/100 coralina, a dama dos corais rara agua mare de perola">
+<button type="button" class="art-btn" data-slug="coralina" data-title="059/100 — CORALINA, A DAMA DOS CORAIS — Rara" aria-label="Ampliar carta CORALINA, A DAMA DOS CORAIS">
+<img data-slug="coralina" alt="Carta 059/100 — CORALINA, A DAMA DOS CORAIS — Rara" loading="lazy" decoding="async">
+<span class="rar">Rara</span></button>
+<figcaption><strong>059/100 — CORALINA, A DAMA DOS CORAIS</strong>
+<span>Rara · Elemento: Água</span>
+<span>Poder: Maré de Pérola</span>
+<span>⚔️ Ataque 72 · 🛡️ Defesa 76 · ✨ Magia 80</span></figcaption>
+</figure>
+<figure class="card" data-rarity="rara" data-search="060/100 bram, o tamboreiro do trovao rara vento rufar da tempestade">
+<button type="button" class="art-btn" data-slug="bram" data-title="060/100 — BRAM, O TAMBOREIRO DO TROVÃO — Rara" aria-label="Ampliar carta BRAM, O TAMBOREIRO DO TROVÃO">
+<img data-slug="bram" alt="Carta 060/100 — BRAM, O TAMBOREIRO DO TROVÃO — Rara" loading="lazy" decoding="async">
+<span class="rar">Rara</span></button>
+<figcaption><strong>060/100 — BRAM, O TAMBOREIRO DO TROVÃO</strong>
+<span>Rara · Elemento: Vento</span>
+<span>Poder: Rufar da Tempestade</span>
+<span>⚔️ Ataque 84 · 🛡️ Defesa 74 · ✨ Magia 70</span></figcaption>
+</figure>
+<figure class="card" data-rarity="rara" data-search="061/100 selene, a bailarina do orvalho rara agua danca cristalina">
+<button type="button" class="art-btn" data-slug="selene" data-title="061/100 — SELENE, A BAILARINA DO ORVALHO — Rara" aria-label="Ampliar carta SELENE, A BAILARINA DO ORVALHO">
+<img data-slug="selene" alt="Carta 061/100 — SELENE, A BAILARINA DO ORVALHO — Rara" loading="lazy" decoding="async">
+<span class="rar">Rara</span></button>
+<figcaption><strong>061/100 — SELENE, A BAILARINA DO ORVALHO</strong>
+<span>Rara · Elemento: Água</span>
+<span>Poder: Dança Cristalina</span>
+<span>⚔️ Ataque 64 · 🛡️ Defesa 70 · ✨ Magia 86</span></figcaption>
+</figure>
+<figure class="card" data-rarity="epica" data-search="062/100 nocturna, a pantera cosmica epica sombra salto nebular">
+<button type="button" class="art-btn" data-slug="nocturna" data-title="062/100 — NOCTURNA, A PANTERA CÓSMICA — Épica" aria-label="Ampliar carta NOCTURNA, A PANTERA CÓSMICA">
+<img data-slug="nocturna" alt="Carta 062/100 — NOCTURNA, A PANTERA CÓSMICA — Épica" loading="lazy" decoding="async">
+<span class="rar">Épica</span></button>
+<figcaption><strong>062/100 — NOCTURNA, A PANTERA CÓSMICA</strong>
+<span>Épica · Elemento: Sombra</span>
+<span>Poder: Salto Nebular</span>
+<span>⚔️ Ataque 94 · 🛡️ Defesa 85 · ✨ Magia 90</span></figcaption>
+</figure>
+<figure class="card" data-rarity="epica" data-search="063/100 vulkanus, o guardiao de obsidiana epica terra martelo de obsidiana">
+<button type="button" class="art-btn" data-slug="vulkanus" data-title="063/100 — VULKANUS, O GUARDIÃO DE OBSIDIANA — Épica" aria-label="Ampliar carta VULKANUS, O GUARDIÃO DE OBSIDIANA">
+<img data-slug="vulkanus" alt="Carta 063/100 — VULKANUS, O GUARDIÃO DE OBSIDIANA — Épica" loading="lazy" decoding="async">
+<span class="rar">Épica</span></button>
+<figcaption><strong>063/100 — VULKANUS, O GUARDIÃO DE OBSIDIANA</strong>
+<span>Épica · Elemento: Terra</span>
+<span>Poder: Martelo de Obsidiana</span>
+<span>⚔️ Ataque 96 · 🛡️ Defesa 94 · ✨ Magia 80</span></figcaption>
+</figure>
+<figure class="card" data-rarity="lendaria" data-search="064/100 helios, o grifo do sol dourado lendaria fogo asas de aurora">
+<button type="button" class="art-btn" data-slug="helios" data-title="064/100 — HELIOS, O GRIFO DO SOL DOURADO — Lendária" aria-label="Ampliar carta HELIOS, O GRIFO DO SOL DOURADO">
+<img data-slug="helios" alt="Carta 064/100 — HELIOS, O GRIFO DO SOL DOURADO — Lendária" loading="lazy" decoding="async">
+<span class="rar">Lendária</span></button>
+<figcaption><strong>064/100 — HELIOS, O GRIFO DO SOL DOURADO</strong>
+<span>Lendária · Elemento: Fogo</span>
+<span>Poder: Asas de Aurora</span>
+<span>⚔️ Ataque 97 · 🛡️ Defesa 93 · ✨ Magia 95</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="065/100 bentinho, o tatu-canastra do sertao comum terra casco de pedra">
+<button type="button" class="art-btn" data-slug="bentinho" data-title="065/100 — BENTINHO, O TATU-CANASTRA DO SERTÃO — Comum" aria-label="Ampliar carta BENTINHO, O TATU-CANASTRA DO SERTÃO">
+<img data-slug="bentinho" alt="Carta 065/100 — BENTINHO, O TATU-CANASTRA DO SERTÃO — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>065/100 — BENTINHO, O TATU-CANASTRA DO SERTÃO</strong>
+<span>Comum · Elemento: Terra</span>
+<span>Poder: Casco de Pedra</span>
+<span>⚔️ Ataque 39 · 🛡️ Defesa 60 · ✨ Magia 31</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="066/100 clarinha, a baleia de bolhas comum agua sopro de bolhas">
+<button type="button" class="art-btn" data-slug="clarinha" data-title="066/100 — CLARINHA, A BALEIA DE BOLHAS — Comum" aria-label="Ampliar carta CLARINHA, A BALEIA DE BOLHAS">
+<img data-slug="clarinha" alt="Carta 066/100 — CLARINHA, A BALEIA DE BOLHAS — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>066/100 — CLARINHA, A BALEIA DE BOLHAS</strong>
+<span>Comum · Elemento: Água</span>
+<span>Poder: Sopro de Bolhas</span>
+<span>⚔️ Ataque 32 · 🛡️ Defesa 50 · ✨ Magia 48</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="067/100 tupa, o tucano do arco-iris comum vento bico luminoso">
+<button type="button" class="art-btn" data-slug="tupa" data-title="067/100 — TUPÃ, O TUCANO DO ARCO-ÍRIS — Comum" aria-label="Ampliar carta TUPÃ, O TUCANO DO ARCO-ÍRIS">
+<img data-slug="tupa" alt="Carta 067/100 — TUPÃ, O TUCANO DO ARCO-ÍRIS — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>067/100 — TUPÃ, O TUCANO DO ARCO-ÍRIS</strong>
+<span>Comum · Elemento: Vento</span>
+<span>Poder: Bico Luminoso</span>
+<span>⚔️ Ataque 41 · 🛡️ Defesa 37 · ✨ Magia 53</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="068/100 duda, a preguica jardineira comum natureza rega encantada">
+<button type="button" class="art-btn" data-slug="duda" data-title="068/100 — DUDA, A PREGUIÇA JARDINEIRA — Comum" aria-label="Ampliar carta DUDA, A PREGUIÇA JARDINEIRA">
+<img data-slug="duda" alt="Carta 068/100 — DUDA, A PREGUIÇA JARDINEIRA — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>068/100 — DUDA, A PREGUIÇA JARDINEIRA</strong>
+<span>Comum · Elemento: Natureza</span>
+<span>Poder: Rega Encantada</span>
+<span>⚔️ Ataque 28 · 🛡️ Defesa 49 · ✨ Magia 54</span></figcaption>
+</figure>
+<figure class="card" data-rarity="comum" data-search="069/100 fagulha, o gato das brasas comum fogo ronronar de fogo">
+<button type="button" class="art-btn" data-slug="fagulha" data-title="069/100 — FAGULHA, O GATO DAS BRASAS — Comum" aria-label="Ampliar carta FAGULHA, O GATO DAS BRASAS">
+<img data-slug="fagulha" alt="Carta 069/100 — FAGULHA, O GATO DAS BRASAS — Comum" loading="lazy" decoding="async">
+<span class="rar">Comum</span></button>
+<figcaption><strong>069/100 — FAGULHA, O GATO DAS BRASAS</strong>
+<span>Comum · Elemento: Fogo</span>
+<span>Poder: Ronronar de Fogo</span>
+<span>⚔️ Ataque 46 · 🛡️ Defesa 38 · ✨ Magia 45</span></figcaption>
+</figure>
+<figure class="card" data-rarity="rara" data-search="070/100 tales, o cartografo das estrelas rara luz mapa celeste">
+<button type="button" class="art-btn" data-slug="tales" data-title="070/100 — TALES, O CARTÓGRAFO DAS ESTRELAS — Rara" aria-label="Ampliar carta TALES, O CARTÓGRAFO DAS ESTRELAS">
+<img data-slug="tales" alt="Carta 070/100 — TALES, O CARTÓGRAFO DAS ESTRELAS — Rara" loading="lazy" decoding="async">
+<span class="rar">Rara</span></button>
+<figcaption><strong>070/100 — TALES, O CARTÓGRAFO DAS ESTRELAS</strong>
+<span>Rara · Elemento: Luz</span>
+<span>Poder: Mapa Celeste</span>
+<span>⚔️ Ataque 62 · 🛡️ Defesa 68 · ✨ Magia 85</span></figcaption>
+</figure>
+<figure class="card" data-rarity="rara" data-search="071/100 ariane, a arqueira do gelo rara agua flecha glacial">
+<button type="button" class="art-btn" data-slug="ariane" data-title="071/100 — ARIANE, A ARQUEIRA DO GELO — Rara" aria-label="Ampliar carta ARIANE, A ARQUEIRA DO GELO">
+<img data-slug="ariane" alt="Carta 071/100 — ARIANE, A ARQUEIRA DO GELO — Rara" loading="lazy" decoding="async">
+<span class="rar">Rara</span></button>
+<figcaption><strong>071/100 — ARIANE, A ARQUEIRA DO GELO</strong>
+<span>Rara · Elemento: Água</span>
+<span>Poder: Flecha Glacial</span>
+<span>⚔️ Ataque 82 · 🛡️ Defesa 65 · ✨ Magia 74</span></figcaption>
+</figure>
+<figure class="card" data-rarity="rara" data-search="072/100 morgan, o ferreiro da nevoa rara sombra lamina da nevoa">
+<button type="button" class="art-btn" data-slug="morgan" data-title="072/100 — MORGAN, O FERREIRO DA NÉVOA — Rara" aria-label="Ampliar carta MORGAN, O FERREIRO DA NÉVOA">
+<img data-slug="morgan" alt="Carta 072/100 — MORGAN, O FERREIRO DA NÉVOA — Rara" loading="lazy" decoding="async">
+<span class="rar">Rara</span></button>
+<figcaption><strong>072/100 — MORGAN, O FERREIRO DA NÉVOA</strong>
+<span>Rara · Elemento: Sombra</span>
+<span>Poder: Lâmina da Névoa</span>
+<span>⚔️ Ataque 80 · 🛡️ Defesa 78 · ✨ Magia 66</span></figcaption>
+</figure>
+<figure class="card" data-rarity="epica" data-search="073/100 zephir, o dragao das tempestades epica vento furia do relampago">
+<button type="button" class="art-btn" data-slug="zephir" data-title="073/100 — ZEPHIR, O DRAGÃO DAS TEMPESTADES — Épica" aria-label="Ampliar carta ZEPHIR, O DRAGÃO DAS TEMPESTADES">
+<img data-slug="zephir" alt="Carta 073/100 — ZEPHIR, O DRAGÃO DAS TEMPESTADES — Épica" loading="lazy" decoding="async">
+<span class="rar">Épica</span></button>
+<figcaption><strong>073/100 — ZEPHIR, O DRAGÃO DAS TEMPESTADES</strong>
+<span>Épica · Elemento: Vento</span>
+<span>Poder: Fúria do Relâmpago</span>
+<span>⚔️ Ataque 95 · 🛡️ Defesa 88 · ✨ Magia 92</span></figcaption>
+</figure>
+</main>
+
+<footer>Lendas Colecionáveis — cartas 100% digitais, criadas pelo Leandro Gustavo.<br>Artes carregadas sob demanda do GitHub Pages.</footer>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+<p id="lightboxTitle"></p>
+<img id="lightboxImg" alt="Carta ampliada">
+<button type="button" class="close-btn" id="closeBtn">Fechar ✕</button>
+</div>
+
+<script>
+"use strict";
+const ART_BASE = "https://lelele3007-hue.github.io/Trilha-dos-sons/lendas-colecionaveis/";
+const ART_VERSION = "8";
+let packPromise = null;
+function ensurePack() {
+  if (window.CARD_ART) return Promise.resolve();
+  if (!packPromise) packPromise = new Promise((resolve) => {
+    const sc = document.createElement("script");
+    sc.src = ART_BASE + "cards-art.js?v=" + ART_VERSION;
+    sc.onload = resolve; sc.onerror = resolve;
+    document.head.appendChild(sc);
+  });
+  return packPromise;
+}
+const miniCache = {}, grandeCache = {};
+function loadArt(kind, slug) {
+  const cache = kind === "mini" ? miniCache : grandeCache;
+  const store = () => kind === "mini" ? window.CARD_ART : window.CARD_ART_LARGE;
+  if (store() && store()[slug]) return Promise.resolve(store()[slug]);
+  if (!cache[slug]) cache[slug] = new Promise((resolve) => {
+    const sc = document.createElement("script");
+    sc.src = ART_BASE + kind + "/" + encodeURIComponent(slug) + ".js?v=" + ART_VERSION;
+    sc.onload = () => resolve((store() || {})[slug] || null);
+    sc.onerror = () => resolve(null);
+    document.head.appendChild(sc);
+  });
+  return cache[slug];
+}
+function hydrate(img) {
+  const slug = img.dataset.slug;
+  ensurePack().then(() => {
+    const url = window.CARD_ART && window.CARD_ART[slug];
+    if (url) img.src = url;
+    else loadArt("mini", slug).then((u) => { if (u) img.src = u; });
+  });
+}
+const io = new IntersectionObserver((entries) => {
+  for (const e of entries) if (e.isIntersecting) { hydrate(e.target); io.unobserve(e.target); }
+}, { rootMargin: "600px" });
+document.querySelectorAll("img[data-slug]").forEach((img) => io.observe(img));
+
+const cards = [...document.querySelectorAll(".card")];
+const count = document.getElementById("count");
+let filter = "todas";
+function norm(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+function apply() {
+  const q = norm(document.getElementById("search").value.trim());
+  let shown = 0;
+  for (const card of cards) {
+    const ok = (filter === "todas" || card.dataset.rarity === filter) && (!q || card.dataset.search.includes(q));
+    card.classList.toggle("hidden", !ok);
+    if (ok) shown++;
+  }
+  count.textContent = "Mostrando " + shown + (shown === 1 ? " carta" : " cartas") + ". Toque numa carta para ampliar.";
+}
+document.getElementById("search").addEventListener("input", apply);
+document.getElementById("chips").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-filter]"); if (!btn) return;
+  filter = btn.dataset.filter;
+  document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c === btn));
+  apply();
+});
+
+const lightbox = document.getElementById("lightbox");
+const lbImg = document.getElementById("lightboxImg");
+document.getElementById("grid").addEventListener("click", (e) => {
+  const btn = e.target.closest(".art-btn"); if (!btn) return;
+  document.getElementById("lightboxTitle").textContent = btn.dataset.title;
+  const thumb = btn.querySelector("img");
+  lbImg.src = thumb.src || "";
+  lightbox.classList.add("open");
+  loadArt("grande", btn.dataset.slug).then((u) => { if (u && lightbox.classList.contains("open")) lbImg.src = u; });
+});
+function closeLb() { lightbox.classList.remove("open"); lbImg.removeAttribute("src"); }
+document.getElementById("closeBtn").addEventListener("click", closeLb);
+lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLb(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLb(); });
+
+document.getElementById("copyBtn").addEventListener("click", async (e) => {
+  const text = document.getElementById("promptText").textContent;
+  try { await navigator.clipboard.writeText(text); e.target.textContent = "✅ Copiado! Agora cole no Gemini"; }
+  catch (_) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+    e.target.textContent = "✅ Copiado! Agora cole no Gemini";
+  }
+  setTimeout(() => { e.target.textContent = "📋 Copiar link + prompt para o Gemini"; }, 4000);
+});
+</script>
+</body>
+</html>
