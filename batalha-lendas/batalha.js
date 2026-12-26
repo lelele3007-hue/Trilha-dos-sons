@@ -928,7 +928,7 @@ const ART_VERSION = "8";
 const SOUND_SLUGS = new Set(["aurex", "rei-leonar", "aurora", "kyara", "mare-ancia", "solara", "aguiarium", "serafina"]);
 
 /* ================= motor da batalha (puro, testável) ================= */
-const POWER_COOLDOWN = 3; // turnos de recarga depois de usar o poder
+const POWER_COOLDOWN = 4; // recarga do poder; Defender carrega 1 turno extra
 
 function maxHp(card) { return 80 + card.def; }
 function strength(card) { return card.atk + card.def + card.mag; }
@@ -942,19 +942,28 @@ function createFighter(card) {
   };
 }
 
-// Dano de um golpe. rand: função 0..1 (injetável p/ teste).
+// Regra de defesa do Leandro (26/12/2026): a Defesa SEMPRE conta.
+// - Defesa passiva: mesmo atacando, a carta bloqueia 55% da sua Defesa.
+// - Defender: usa 100% da Defesa, bloqueando quase tudo (e carrega o poder
+//   1 turno mais rápido). Dano mínimo pequeno p/ a batalha nunca travar.
+// Dano bruto: ataque = Ataque×0,7+15 · poder = Magia×0,85+15 (poder também
+// respeita a defesa). Retorna bruto/bloqueado p/ mostrar no log e na tela.
+const PASSIVE_DEF_RATE = 0.55; // defesa passiva: 55% da Defesa
+const DEFEND_DEF_RATE = 1.0;   // Defender: 100% da Defesa
 function calcDamage(attacker, defender, opts = {}) {
   const rand = opts.rand || Math.random;
   const power = !!opts.power;
-  let base = power
-    ? attacker.card.mag * 0.75 - defender.card.def * 0.15
-    : attacker.card.atk * 0.7 - defender.card.def * 0.25;
-  const variance = power ? 0.9 + rand() * 0.2 : 0.85 + rand() * 0.3;
+  const defending = !!defender.defending;
+  const gross = Math.round(power ? attacker.card.mag * 0.85 + 15 : attacker.card.atk * 0.7 + 15);
+  const blockRate = defending ? DEFEND_DEF_RATE : PASSIVE_DEF_RATE;
+  const minDmg = defending ? 1 : power ? 4 : 3;
+  const raw = gross - defender.card.def * blockRate;
+  const variance = 0.9 + rand() * 0.2;
   const crit = rand() < (power ? 0.1 : 0.12);
-  let dmg = base * variance * (crit ? 1.5 : 1);
-  if (defender.defending) dmg *= 0.5;
-  dmg = Math.max(power ? 10 : 6, Math.round(dmg));
-  return { dmg, crit };
+  const dmg = Math.max(minDmg, Math.round(raw * variance * (crit ? 1.5 : 1)));
+  // Quanto a defesa efetivamente segurou (bruto − dano antes do crítico).
+  const blocked = Math.max(0, gross - Math.max(minDmg, Math.round(raw * variance)));
+  return { dmg, crit, gross, blocked, defending, blockRate };
 }
 
 function applyDamage(fighter, dmg) {
@@ -999,7 +1008,7 @@ function winnerOf(playerTeam, foeTeam) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { CARTAS, maxHp, strength, teamStrength, createFighter, calcDamage, applyDamage, pickOpponentTeam, aiChoose, winnerOf, POWER_COOLDOWN };
+  module.exports = { CARTAS, maxHp, strength, teamStrength, createFighter, calcDamage, applyDamage, pickOpponentTeam, aiChoose, winnerOf, POWER_COOLDOWN, PASSIVE_DEF_RATE, DEFEND_DEF_RATE };
 }
 
 /* ================= interface (só no navegador) ================= */
@@ -1181,10 +1190,11 @@ if (typeof document !== "undefined") {
 
   function fighterHtml(f) {
     const pct = Math.max(0, Math.round((f.hp / f.maxHp) * 100));
-    return `<div style="--rc:${RARITY_COLOR[f.card.rarity]}">
+    return `<div class="fwrap ${f.defending ? "defending-card" : ""}" style="--rc:${RARITY_COLOR[f.card.rarity]}">
       ${artImg(f.card, "card-img")}
+      ${f.defending ? `<div class="shield-fx" aria-hidden="true">🛡️</div>` : ""}
       <div class="fname">${esc(f.card.name)}</div>
-      <div class="fstats">${RARITY[f.card.rarity]} · ${esc(f.card.element)} · ⚔️ ${f.card.atk} 🛡️ ${f.card.def} ✨ ${f.card.mag}${f.defending ? " · 🛡️ defendendo" : ""}</div>
+      <div class="fstats">${RARITY[f.card.rarity]} · ${esc(f.card.element)} · ⚔️ ${f.card.atk} 🛡️ ${f.card.def} ✨ ${f.card.mag}${f.defending ? " · 🛡️ 100% da Defesa" : ""}</div>
       <div class="hpbar"><div class="hpfill ${pct <= 30 ? "low" : ""}" style="width:${pct}%"></div></div>
       <div class="hptext">❤️ ${f.hp} / ${f.maxHp}</div>
     </div>`;
@@ -1207,10 +1217,11 @@ if (typeof document !== "undefined") {
       b.addEventListener("click", () => playerSwitch(Number(b.dataset.i))));
     hydrateArt($("#arena"));
     const f = meF();
-    $("#atkInfo").textContent = `⚔️ ${f.card.atk} contra 🛡️ ${foeF().card.def}`;
+    const passiveBlock = Math.round(foeF().card.def * PASSIVE_DEF_RATE);
+    $("#atkInfo").textContent = `⚔️ ${f.card.atk} · 🛡️ dele bloqueia ~${passiveBlock}`;
     $("#powInfo").textContent = f.powerCd > 0
       ? `recarregando… ${f.powerCd} turno${f.powerCd > 1 ? "s" : ""}`
-      : `${f.card.power} · ✨ ${f.card.mag}`;
+      : `${f.card.power} · ✨ ${f.card.mag} · bloqueia ~${passiveBlock}`;
     const locked = battle.busy || battle.over || battle.mustSwitch;
     $("#btnAtk").disabled = locked;
     $("#btnDef").disabled = locked;
@@ -1232,6 +1243,7 @@ if (typeof document !== "undefined") {
       me: myCards.map(createFighter), foe: foeCards.map(createFighter),
       meIdx: 0, foeIdx: 0, busy: false, over: false, mustSwitch: false, turn: 1,
     };
+    document.body.classList.add("battling");
     $("#pickScreen").classList.add("hidden");
     $("#teamBar").classList.add("hidden");
     $("#result").classList.remove("on");
@@ -1241,50 +1253,145 @@ if (typeof document !== "undefined") {
     log(`🤖 Oponente: <b>${foeCards.map(shortName).join(", ")}</b> (força parecida com a sua).`);
     setMsg("Sua vez! Escolha uma ação 👇");
     renderBattle();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    summonFx("#foeBox", foeF().card);
+    summonFx("#meBox", meF().card);
   }
 
-  function floatDmg(boxSel, text, cls = "") {
-    const box = $(boxSel);
+  /* ---------- efeitos visuais (camada fixa, não some no re-render) ---------- */
+  const ELEMENT_COLOR = {
+    Fogo: "#ff7a1a", "Água": "#38b6ff", Gelo: "#7df3ff", Sombra: "#a855f7",
+    Luz: "#ffd94d", Natureza: "#3ddc84", Vento: "#2ee6c8", Terra: "#e0a458",
+    Cosmos: "#c04dff", Lua: "#b9c8ff", Sol: "#ffb020", Oceano: "#2e9bff",
+    Arcano: "#ff4dd8", Som: "#ff7ab8", Tecnologia: "#37e0ff",
+  };
+  const fxColor = (card) => ELEMENT_COLOR[card.element] || RARITY_COLOR[card.rarity] || "#f5c542";
+  function boxCenter(boxSel) {
+    const r = $(boxSel).getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height * 0.38, w: r.width };
+  }
+  function fxEl(cls, x, y) {
     const el = document.createElement("div");
-    el.className = "dmg " + cls;
+    el.className = cls;
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    $("#fxLayer").appendChild(el);
+    return el;
+  }
+  function floatDmg(boxSel, text, cls = "", dy = 0) {
+    const c = boxCenter(boxSel);
+    const el = fxEl("dmg " + cls, c.x, c.y + dy);
     el.textContent = text;
-    box.appendChild(el);
-    setTimeout(() => el.remove(), 1100);
+    setTimeout(() => el.remove(), 1150);
+  }
+  function particles(boxSel, color, n = 16, spread = 95) {
+    const c = boxCenter(boxSel);
+    for (let i = 0; i < n; i++) {
+      const el = fxEl("particle", c.x, c.y);
+      const ang = Math.random() * Math.PI * 2;
+      const dist = spread * (0.35 + Math.random() * 0.85);
+      el.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+      el.style.setProperty("--dy", Math.sin(ang) * dist + "px");
+      el.style.background = color;
+      el.style.boxShadow = `0 0 8px ${color}`;
+      const sz = 4 + Math.random() * 6;
+      el.style.width = el.style.height = sz + "px";
+      setTimeout(() => el.remove(), 780);
+    }
+  }
+  function slashFx(boxSel, color, big = false) {
+    const c = boxCenter(boxSel);
+    for (let i = 0; i < (big ? 3 : 2); i++) {
+      const el = fxEl("slash" + (big ? " big" : ""), c.x, c.y + (i - 1) * 16);
+      el.style.setProperty("--rot", (-38 + i * 30 + Math.random() * 14) + "deg");
+      el.style.background = `linear-gradient(90deg,transparent,${color},#fff,${color},transparent)`;
+      el.style.boxShadow = `0 0 16px ${color}`;
+      setTimeout(() => el.remove(), 520);
+    }
+  }
+  function ringFx(boxSel, color) {
+    const c = boxCenter(boxSel);
+    const el = fxEl("ring-fx", c.x, c.y);
+    el.style.borderColor = color;
+    el.style.boxShadow = `0 0 26px ${color}, inset 0 0 26px ${color}`;
+    setTimeout(() => el.remove(), 760);
+  }
+  async function orbFx(fromSel, toSel, color) {
+    const a = boxCenter(fromSel), b = boxCenter(toSel);
+    const el = fxEl("orb-fx", a.x, a.y);
+    el.style.background = `radial-gradient(circle,#fff 0%,${color} 45%,transparent 72%)`;
+    el.style.boxShadow = `0 0 34px ${color}`;
+    el.getBoundingClientRect(); // força o estado inicial antes de mover
+    el.style.transform = `translate(calc(-50% + ${b.x - a.x}px), calc(-50% + ${b.y - a.y}px)) scale(1.5)`;
+    await sleep(430);
+    el.remove();
+  }
+  function screenShake(strong = false) {
+    const arena = $("#arena");
+    arena.classList.remove("shake-screen", "shake-strong");
+    void arena.offsetWidth;
+    arena.classList.add(strong ? "shake-strong" : "shake-screen");
+    setTimeout(() => arena.classList.remove("shake-screen", "shake-strong"), 560);
+  }
+  function summonFx(boxSel, card) {
+    const box = $(boxSel);
+    box.classList.remove("summoning");
+    void box.offsetWidth;
+    box.classList.add("summoning");
+    ringFx(boxSel, fxColor(card));
+    particles(boxSel, fxColor(card), 18, 80);
+    setTimeout(() => box.classList.remove("summoning"), 820);
+  }
+  function shieldFx(boxSel) {
+    const c = boxCenter(boxSel);
+    const el = fxEl("shield-pop", c.x, c.y);
+    el.textContent = "🛡️";
+    ringFx(boxSel, "#38b6ff");
+    setTimeout(() => el.remove(), 760);
   }
 
   async function strike(attacker, defender, opts) {
     // opts: { power, attackerBox, defenderBox, attackerName }
     const atkBox = $(opts.attackerBox), defBox = $(opts.defenderBox);
+    const color = fxColor(attacker.card);
     if (opts.power) {
-      atkBox.classList.add("power-glow");
+      atkBox.classList.add("power-glow", "charging");
       if (!playRealCardSound(attacker.card)) sfx.power();
       log(`✨ <b>${esc(shortName(attacker.card))}</b> usa <b>${esc(attacker.card.power)}</b>!`);
-      await sleep(750);
-      atkBox.classList.remove("power-glow");
+      ringFx(opts.attackerBox, color);
+      particles(opts.attackerBox, color, 14, 62);
+      await sleep(620);
+      atkBox.classList.remove("charging");
       attacker.powerCd = POWER_COOLDOWN;
+      await orbFx(opts.attackerBox, opts.defenderBox, color);
+      atkBox.classList.remove("power-glow");
     } else {
       log(`⚔️ <b>${esc(shortName(attacker.card))}</b> ataca <b>${esc(shortName(defender.card))}</b>!`);
+      atkBox.classList.add(opts.attackerBox === "#meBox" ? "lunge-up" : "lunge-down");
+      await sleep(320);
     }
-    atkBox.classList.add(opts.attackerBox === "#meBox" ? "lunge-up" : "lunge-down");
-    await sleep(300);
     const wasDefending = defender.defending;
-    const { dmg, crit } = calcDamage(attacker, defender, { power: opts.power });
+    const { dmg, crit, gross, blocked } = calcDamage(attacker, defender, { power: opts.power });
     defender.defending = false;
     applyDamage(defender, dmg);
-    defBox.classList.add("shake", "flash");
-    floatDmg(opts.defenderBox, (crit ? "💥 " : "") + "-" + dmg, crit ? "crit" : "");
-    if (crit) sfx.crit(); else sfx.hit();
-    log(`${crit ? "💥 <b>Acerto crítico!</b> " : ""}${esc(shortName(defender.card))} perde <b>${dmg}</b> de vida${wasDefending ? " (defesa reduziu o dano 🛡️)" : ""}. ❤️ ${defender.hp}/${defender.maxHp}`);
     renderBattle();
-    await sleep(620);
+    defBox.classList.add("shake", "flash");
+    slashFx(opts.defenderBox, color, crit || opts.power);
+    particles(opts.defenderBox, color, crit || opts.power ? 26 : 15, crit || opts.power ? 125 : 90);
+    if (opts.power) ringFx(opts.defenderBox, color);
+    if (crit || dmg >= 38) screenShake(crit);
+    floatDmg(opts.defenderBox, (crit ? "💥 " : "") + "-" + dmg, crit ? "crit" : "");
+    if (blocked > 0) floatDmg(opts.defenderBox, `🛡️ bloqueou ${blocked}`, "blocked", 44);
+    if (crit) sfx.crit(); else sfx.hit();
+    log(`${crit ? "💥 <b>Acerto crítico!</b> " : ""}🛡️ Defesa de <b>${esc(shortName(defender.card))}</b> bloqueou <b>${blocked}</b> de ${gross} de dano bruto${wasDefending ? " (<b>Defender: 100% da Defesa!</b>)" : " (defesa passiva)"} → perde <b>${dmg}</b> de vida. ❤️ ${defender.hp}/${defender.maxHp}`);
+    await sleep(680);
     atkBox.classList.remove("lunge-up", "lunge-down");
     defBox.classList.remove("shake", "flash");
     if (!defender.alive) {
       defBox.classList.add("fainted");
+      particles(opts.defenderBox, "#9a8fb8", 22, 100);
       sfx.faint();
       log(`💀 <b>${esc(shortName(defender.card))}</b> caiu!`);
-      await sleep(800);
+      await sleep(850);
       defBox.classList.remove("fainted");
     }
   }
@@ -1302,7 +1409,8 @@ if (typeof document !== "undefined") {
       battle.foeIdx = next;
       log(`🤖 O oponente invoca <b>${esc(shortName(foeF().card))}</b>!`);
       renderBattle();
-      await sleep(650);
+      summonFx("#foeBox", foeF().card);
+      await sleep(700);
     }
     // minha carta caiu -> jogador escolhe a próxima (sem gastar turno)
     if (!meF().alive) {
@@ -1328,16 +1436,19 @@ if (typeof document !== "undefined") {
         log(`🔄 O oponente troca para <b>${esc(shortName(battle.foe[next].card))}</b>.`);
         battle.foeIdx = next;
         renderBattle();
-        await sleep(650);
+        summonFx("#foeBox", foeF().card);
+        await sleep(700);
       } else {
         await strike(me, foe, { attackerBox: "#foeBox", defenderBox: "#meBox" });
       }
     } else if (action === "defend") {
       me.defending = true;
+      if (me.powerCd > 0) me.powerCd--; // Defender carrega o poder mais rápido
       sfx.defend();
-      log(`🛡️ <b>${esc(shortName(me.card))}</b> se defende!`);
+      log(`🛡️ <b>${esc(shortName(me.card))}</b> se defende com <b>100% da Defesa</b> (bloqueia até ${me.card.def}) e carrega o poder ⚡`);
       renderBattle();
-      await sleep(600);
+      shieldFx("#foeBox");
+      await sleep(650);
     } else {
       await strike(me, foe, { power: action === "power", attackerBox: "#foeBox", defenderBox: "#meBox" });
     }
@@ -1358,10 +1469,12 @@ if (typeof document !== "undefined") {
     const me = meF(), foe = foeF();
     if (kind === "defend") {
       me.defending = true;
+      if (me.powerCd > 0) me.powerCd--; // Defender carrega o poder mais rápido
       sfx.defend();
-      log(`🛡️ <b>${esc(shortName(me.card))}</b> se defende! O próximo dano cai pela metade.`);
+      log(`🛡️ <b>${esc(shortName(me.card))}</b> se defende com <b>100% da Defesa</b> (bloqueia até ${me.card.def}) e carrega o poder ⚡`);
       renderBattle();
-      await sleep(600);
+      shieldFx("#meBox");
+      await sleep(650);
     } else {
       await strike(me, foe, { power: kind === "power", attackerBox: "#meBox", defenderBox: "#foeBox" });
     }
@@ -1380,6 +1493,7 @@ if (typeof document !== "undefined") {
     log(`🔄 Você invoca <b>${esc(shortName(meF().card))}</b>!`);
     setMsg(freeSwitch ? "Sua vez! Escolha uma ação 👇" : "🤖 Vez do oponente…");
     renderBattle();
+    summonFx("#meBox", meF().card);
     if (!freeSwitch) {
       battle.busy = true;
       renderBattle();
@@ -1397,6 +1511,7 @@ if (typeof document !== "undefined") {
     setMsg(win ? "🏆 Você venceu a batalha!" : "💀 O oponente venceu…");
     log(win ? "🏆 <b>Vitória!</b> Seu time é lenda!" : "💀 <b>Derrota.</b> Reagrupe e tente de novo!");
     setTimeout(() => {
+      document.body.classList.remove("battling");
       $("#arena").classList.remove("on");
       $("#resEmoji").textContent = win ? "🏆" : "💀";
       $("#resTitle").textContent = win ? "Vitória, lenda! 🎉" : "Derrota…";
@@ -1409,6 +1524,12 @@ if (typeof document !== "undefined") {
     }, 1300);
   }
 
+  $("#logToggle").addEventListener("click", () => {
+    const logEl = $("#log");
+    const open = logEl.classList.toggle("expanded");
+    $("#logToggle").textContent = open ? "📜 Fechar registro ▼" : "📜 Registro ▲";
+    logEl.scrollTop = logEl.scrollHeight;
+  });
   $("#btnFight").addEventListener("click", startBattle);
   $("#btnAtk").addEventListener("click", () => playerAction("attack"));
   $("#btnPow").addEventListener("click", () => playerAction("power"));
