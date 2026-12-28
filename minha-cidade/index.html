@@ -115,12 +115,12 @@ input[type=range]{width:100%;accent-color:#1b7a43;height:34px}
   <h2>Bem-vindo, Prefeito Leandro!</h2>
   <p>Você administra a cidade. Construa do seu gosto — mas pra cidade <b>funcionar</b>, o povo precisa de <b>rua, água tratada, energia, hospital, escola, segurança e emprego</b>.</p>
   <p>🛣️ Faça ruas &nbsp;•&nbsp; 🏠 Coloque casas do lado da rua<br>
-  💧 Estação de água cobre as casas num raio ao redor dela<br>
-  ⚡ Usina cobre um raio também — sem cano, sem poste!<br>
-  ♻️ Estação de esgoto cobre um raio — saneamento pra saúde do povo<br>
+  💧 Cada estação de água cobre uma <b>porcentagem da cidade</b><br>
+  ⚡ Usina também: eólica cobre 20%, duas cobrem 40%... até 100%!<br>
+  ♻️ Estação de esgoto igual — saneamento pra saúde do povo<br>
   🏥 Hospital, escola e delegacia cobrem a vizinhança</p>
   <p>✋ <b>Mover:</b> arraste com um dedo pra andar pela cidade, pinça dá zoom.<br>
-  🔨 <b>Construir:</b> toque pra construir; arraste pra pintar rua. Segure a estação pra ver o círculo que ela cobre e solte pra construir.</p>
+  🔨 <b>Construir:</b> toque pra construir; arraste pra pintar rua. Segure a estação pra ver a área nova que ela cobre e solte pra construir.</p>
   <label style="font-weight:800;text-align:left;display:block">Nome da sua cidade:</label>
   <input type="text" id="welcomeName" maxlength="24" value="Cidade do Leandro">
   <button class="bigbtn" id="btnStart">▶️ Começar a governar!</button>
@@ -147,11 +147,11 @@ const TOOLS={
  mansao:{cat:'morar',ic:'🏰',nm:'Mansão',pr:800,cap:10,water:6,power:6},
  predio:{cat:'morar',ic:'🏢',nm:'Prédio',pr:900,cap:60,water:14,power:14},
  morro:{cat:'morar',ic:'🏘️',nm:'Morro colorido',pr:400,cap:80,water:16,power:16},
- eta:{cat:'agua',ic:'💧',nm:'Estação de água',pr:600,waterProd:120,radius:7},
- caixa:{cat:'agua',ic:'🛢️',nm:'Caixa d’água',pr:200,waterProd:45,radius:4},
- solar:{cat:'energia',ic:'☀️',nm:'Usina solar',pr:700,powerProd:90,radius:5},
- eolica:{cat:'energia',ic:'🌬️',nm:'Eólica',pr:500,powerProd:55,radius:4},
- termo:{cat:'energia',ic:'🏭',nm:'Termelétrica',pr:1200,powerProd:200,radius:8},
+ eta:{cat:'agua',ic:'💧',nm:'Estação de água',pr:600,waterProd:120,coverPct:25},
+ caixa:{cat:'agua',ic:'🛢️',nm:'Caixa d’água',pr:200,waterProd:45,coverPct:10},
+ solar:{cat:'energia',ic:'☀️',nm:'Usina solar',pr:700,powerProd:90,coverPct:25},
+ eolica:{cat:'energia',ic:'🌬️',nm:'Eólica',pr:500,powerProd:55,coverPct:20},
+ termo:{cat:'energia',ic:'🏭',nm:'Termelétrica',pr:1200,powerProd:200,coverPct:40},
  hospital:{cat:'servicos',ic:'🏥',nm:'Hospital',pr:900,water:8,power:8,radius:6,service:'saude'},
  escola:{cat:'servicos',ic:'🏫',nm:'Escola',pr:600,water:5,power:5,radius:5,service:'educacao'},
  delegacia:{cat:'servicos',ic:'🚓',nm:'Delegacia',pr:600,water:4,power:4,radius:6,service:'seguranca'},
@@ -167,7 +167,7 @@ const TOOLS={
  lago:{cat:'lazer',ic:'🏖️',nm:'Lago',pr:150,paint:1},
  arvore:{cat:'lazer',ic:'🌲',nm:'Árvore',pr:10,paint:1},
  poste:{cat:'lazer',ic:'💡',nm:'Poste de luz',pr:20},
- esgoto:{cat:'agua',ic:'♻️',nm:'Estação de esgoto',pr:500,water:0,power:5,sewageProd:90,radius:6,service:'saude'},
+ esgoto:{cat:'agua',ic:'♻️',nm:'Estação de esgoto',pr:500,water:0,power:5,sewageProd:90,coverPct:25,service:'saude',radius:6},
 };
 const CATS=[['geral','✋ Geral'],['ruas','🛣️ Ruas'],['morar','🏠 Morar'],['agua','💧 Água'],['energia','⚡ Energia'],['servicos','🏥 Serviços'],['trabalho','💼 Emprego'],['lazer','🌳 Lazer']];
 const RES=['casa','casagrande','mansao','predio','morro'];
@@ -187,23 +187,46 @@ function sanitizeCity(c){ // saves antigos: canos/fios somem, viram grama
   for(const k in c.tiles)if(c.tiles[k]==='cano'||c.tiles[k]==='fio')delete c.tiles[k];
   return c}
 
-/* ===== água/energia: cobertura por RAIO da estação + capacidade ===== */
+/* ===== água/energia/saneamento: cobertura por PORCENTAGEM do mapa =====
+   Cada estação cobre X% da cidade; as % somam (teto 100%), independente de
+   onde a estação esteja — escondida no canto não desperdiça nada pra fora.
+   A área coberta se espalha das estações pros quadradinhos descobertos mais
+   próximos: 5 eólicas juntas no canto cobrem 100% do mapa, avançando pro
+   resto da cidade em vez de cobrir sempre o mesmo lado. */
 const PRODKEY={water:'waterProd',power:'powerProd',sewage:'sewageProd'};
 const needOf=(t,kind)=>kind==='sewage'?(t.water||0):(t[kind]||0);
-function stationCoverage(kind){ // lotes dentro do raio de alguma estação
-  const prodKey=PRODKEY[kind];
-  const cov=new Set();
-  for(const k in S.tiles){const t=TOOLS[S.tiles[k]];if(!t||!t[prodKey])continue;
-    const[x,y]=k.split(',').map(Number),r=t.radius||4;
-    for(let i=x-r;i<=x+r;i++)for(let j=y-r;j<=y+r;j++)
-      if(inB(i,j)&&(i-x)*(i-x)+(j-y)*(j-y)<=r*r)cov.add(key(i,j));}
+function stationsOf(kind,extra){ // [{x,y,pct}] + estação hipotética (prévia)
+  const prodKey=PRODKEY[kind],list=[];
+  for(const k in S.tiles){const t=TOOLS[S.tiles[k]];
+    if(t&&t[prodKey]){const[x,y]=k.split(',').map(Number);
+      list.push({x,y,pct:t.coverPct||0})}}
+  if(extra&&inB(extra.x,extra.y))list.push(extra);
+  return list;
+}
+function coveragePctOf(kind,extra){
+  return Math.min(100,stationsOf(kind,extra).reduce((s,st)=>s+st.pct,0));
+}
+function stationCoverage(kind,extra){ // Set de lotes cobertos (+ .pct)
+  const list=stationsOf(kind,extra);
+  const pct=Math.min(100,list.reduce((s,st)=>s+st.pct,0));
+  const cov=new Set();cov.pct=pct;
+  if(!list.length||pct<=0)return cov;
+  const want=Math.round(pct/100*N*N);
+  const tiles=[];
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+    let d=Infinity;
+    for(const st of list)d=Math.min(d,(i-st.x)*(i-st.x)+(j-st.y)*(j-st.y));
+    tiles.push([d,i+j,i,j]);
+  }
+  tiles.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  for(let n=0;n<want&&n<tiles.length;n++)cov.add(key(tiles[n][2],tiles[n][3]));
   return cov;
 }
 function production(kind){const pk=PRODKEY[kind];let s=0;
   for(const k in S.tiles){const t=TOOLS[S.tiles[k]];if(t&&t[pk])s+=t[pk]}return s}
 function consumption(kind){let s=0;
   for(const k in S.tiles){const t=TOOLS[S.tiles[k]];if(t)s+=needOf(t,kind)}return s}
-/* quem recebe de verdade: dentro do raio E dentro da capacidade
+/* quem recebe de verdade: dentro da área coberta E dentro da capacidade
    (casas primeiro, depois o resto, até acabar a produção) */
 function supplied(kind){
   const cov=stationCoverage(kind);let left=production(kind);
@@ -258,9 +281,9 @@ function simulate(){
   const pct=f=>homes?Math.round(100*Object.values(info).filter(f).length/homes):100;
   const saude=pct(i=>i.saude),educ=pct(i=>i.educacao),seg=pct(i=>i.seguranca);
   const emprego=pop?Math.min(100,Math.round(100*jobs/Math.max(1,pop*.45))):100;
-  const aguaPct=wUse?Math.min(100,Math.round(100*wProd/wUse)):100;
-  const energiaPct=pUse?Math.min(100,Math.round(100*pProd/pUse)):100;
-  const saneamento=pct(i=>i.hasS);
+  const aguaPct=wNet.coverage.pct||0;      // % da cidade coberta
+  const energiaPct=pNet.coverage.pct||0;
+  const saneamento=sNet.coverage.pct||0;
   const felicidade=homes?Math.round((pct(i=>i.felicidade)+saude+educ+seg+emprego+
       (noWater?40:100)+(noPower?55:100)+(noSewage?60:100))/8):100;
   SIM={wNet,pNet,sNet,wCov:wNet.coverage,pCov:pNet.coverage,sCov:sNet.coverage,
@@ -270,10 +293,10 @@ function simulate(){
 }
 function complaints(){
   const c=[],s=SIM;if(!s)return c;
-  if(s.noWater)c.push(`💧 Falta água tratada em ${s.noWater} casa(s), Prefeito! Construa uma estação de água perto delas.`);
-  if(s.noPower)c.push(`⚡ ${s.noPower} casa(s) sem luz! Construa uma usina perto delas.`);
+  if(s.noWater)c.push(`💧 Falta água tratada em ${s.noWater} casa(s), Prefeito! Água cobre ${s.aguaPct}% da cidade — construa mais estações.`);
+  if(s.noPower)c.push(`⚡ ${s.noPower} casa(s) sem luz! Energia cobre ${s.energiaPct}% da cidade — construa mais usinas.`);
   if(s.noRoad)c.push(`🛣️ ${s.noRoad} casa(s) sem rua do lado — o povo não consegue chegar!`);
-  if(s.noSewage)c.push(`♻️ ${s.noSewage} casa(s) sem saneamento, Prefeito! Construa uma estação de esgoto perto delas.`);
+  if(s.noSewage)c.push(`♻️ ${s.noSewage} casa(s) sem saneamento, Prefeito! Saneamento cobre ${s.saneamento}% da cidade — construa mais estações de esgoto.`);
   if(s.homes&&s.saude<60)c.push('🏥 O povo pede um hospital por perto!');
   if(s.homes&&s.educ<60)c.push('🏫 As crianças precisam de escola perto de casa!');
   if(s.homes&&s.seg<60)c.push('🚓 Falta segurança: delegacia ou bombeiros na vizinhança!');
@@ -306,7 +329,7 @@ function setMode(m){mode=m;
   $('btnModeBuild').classList.toggle('on',m==='construir');
   $('modehint').textContent=m==='mover'
     ?'✋ Arraste com um dedo pra andar pela cidade • pinça dá zoom'
-    :'🔨 Toque pra construir • arraste pra pintar rua • segure a estação pra ver o raio dela • ✋ volta pra mover';
+    :'🔨 Toque pra construir • arraste pra pintar rua • segure a estação pra ver a área que ela cobre • ✋ volta pra mover';
 }
 const TW=64,TH=32;
 function resize(){const r=$('wrap').getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);
@@ -752,36 +775,32 @@ function draw(){
         for(let i=-1;i<=1;i++)ctx.fillRect(cx+i*10*z-3*z,cy+8*z,6*z,3*z);}
     }
   }
-  // visão de cobertura: pinta o mapa coberto x descoberto
+  // visão de cobertura: pinta o mapa coberto x descoberto (% da cidade)
   if(view==='agua'||view==='energia'||view==='esgoto'){
     const cov=SIM?({agua:SIM.wCov,energia:SIM.pCov,esgoto:SIM.sCov}[view]):null;
     const col={agua:'rgba(2,132,199,',energia:'rgba(234,179,8,',esgoto:'rgba(22,163,74,'}[view];
     for(let i=0;i<N;i++)for(let j=0;j<N;j++){const[cx,cy]=toScreen(i,j);
       diamond(cx,cy,TW*z,TH*z,cov&&cov.has(key(i,j))?col+'.38)':'rgba(220,38,38,.16)')}
-    // círculo de cada estação
-    ctx.strokeStyle={agua:'#0284c7',energia:'#ca8a04',esgoto:'#16a34a'}[view];
-    ctx.lineWidth=Math.max(2,3*z);
-    ctx.setLineDash([8*z,6*z]);
-    for(const k in S.tiles){const t=TOOLS[S.tiles[k]];
-      if(!t||!({agua:t.waterProd,energia:t.powerProd,esgoto:t.sewageProd}[view]))continue;
-      const[sx,sy]=k.split(',').map(Number),[cx,cy]=toScreen(sx,sy),r=t.radius||4;
-      ctx.beginPath();ctx.ellipse(cx,cy,TW*r*z,TH*r*z,0,0,7);ctx.stroke()}
-    ctx.setLineDash([]);
   }
-  // prévia do raio da estação sendo posicionada (segurar e arrastar)
+  // prévia da estação sendo posicionada: área NOVA que passaria a cobrir
   if(hoverTile&&mode==='construir'&&TOOLS[tool]&&(TOOLS[tool].waterProd||TOOLS[tool].powerProd||TOOLS[tool].sewageProd)){
-    const[hx,hy]=hoverTile,r=TOOLS[tool].radius||4;
-    const col=TOOLS[tool].waterProd?'rgba(2,132,199,':TOOLS[tool].sewageProd?'rgba(22,163,74,':'rgba(234,179,8,';
-    for(let i=hx-r;i<=hx+r;i++)for(let j=hy-r;j<=hy+r;j++){
-      if(!inB(i,j)||(i-hx)*(i-hx)+(j-hy)*(j-hy)>r*r)continue;
-      const[cx,cy]=toScreen(i,j);diamond(cx,cy,TW*z,TH*z,col+'.35)')}
+    const[hx,hy]=hoverTile,t=TOOLS[tool];
+    const kind=t.waterProd?'water':t.sewageProd?'sewage':'power';
+    const col=kind==='water'?'rgba(2,132,199,':kind==='sewage'?'rgba(22,163,74,':'rgba(234,179,8,';
+    const cur=SIM?({water:SIM.wCov,power:SIM.pCov,sewage:SIM.sCov}[kind]):stationCoverage(kind);
+    const next=stationCoverage(kind,{x:hx,y:hy,pct:t.coverPct||0});
+    for(const k of next){const[i,j]=k.split(',').map(Number),[cx,cy]=toScreen(i,j);
+      diamond(cx,cy,TW*z,TH*z,col+(cur.has(k)?'.18)':'.45)'))}
     const[cx,cy]=toScreen(hx,hy);
-    ctx.strokeStyle=TOOLS[tool].waterProd?'#0284c7':TOOLS[tool].sewageProd?'#16a34a':'#ca8a04';
-    ctx.lineWidth=Math.max(2,3*z);ctx.setLineDash([8*z,6*z]);
-    ctx.beginPath();ctx.ellipse(cx,cy,TW*r*z,TH*r*z,0,0,7);ctx.stroke();ctx.setLineDash([]);
     diamond(cx,cy,TW*z,TH*z,'rgba(255,255,255,.55)');
-    ctx.fillStyle='#14532d';ctx.font=`900 ${13*z}px sans-serif`;ctx.textAlign='center';
-    ctx.fillText('raio '+r,cx,cy-TH*r*z-6*z);
+    const ganho=(next.pct||0)-(cur.pct||0);
+    ctx.font=`900 ${Math.max(12,14*z)}px sans-serif`;ctx.textAlign='center';
+    const label=`+${ganho}% → ${next.pct}% da cidade`;
+    const tw=ctx.measureText(label).width;
+    ctx.fillStyle='rgba(20,83,45,.92)';
+    ctx.beginPath();ctx.roundRect(cx-tw/2-9,cy-46*z-15,tw+18,24,12);ctx.fill();
+    ctx.fillStyle='#fff';
+    ctx.fillText(label,cx,cy-46*z+2);
   }
   // construções (ordem isométrica)
   for(let s=0;s<2*N-1;s++)for(let x=0;x<N;x++){const y=s-x;if(y<0||y>=N)continue;
@@ -895,7 +914,7 @@ function renderTools(){
     `<button class="tool ${tool===k&&mode==='construir'?'on':''} ${S&&S.money<t.pr?'poor':''}" data-tool="${k}">
       <canvas class="thumb" width="116" height="92"></canvas><div class="nm">${t.nm}</div>
       <div class="pr">${t.pr?'💰 '+fmt(t.pr):'grátis'}${t.info?' • '+t.info:''}</div>
-      ${(t.waterProd||t.powerProd||t.sewageProd)?`<div class="pr">⭕ cobre raio ${t.radius} • gera ${t.waterProd||t.powerProd||t.sewageProd}</div>`:''}</button>`).join('');
+      ${(t.waterProd||t.powerProd||t.sewageProd)?`<div class="pr">🗺️ cobre ${t.coverPct}% da cidade • gera ${t.waterProd||t.powerProd||t.sewageProd}</div>`:''}</button>`).join('');
   document.querySelectorAll('.tool').forEach(b=>{
     drawThumb(b.querySelector('canvas'),b.dataset.tool);
     b.onclick=()=>{tool=b.dataset.tool;beep(660,.06);
@@ -975,7 +994,7 @@ cv.addEventListener('pointerdown',e=>{
   if(mode==='mover'){gesture={kind:'pan',sx:p.x,sy:p.y};return}
   const t=TOOLS[tool];
   const[tx,ty]=toTile(p.x,p.y);
-  if(t&&(t.waterProd||t.powerProd||t.sewageProd)){ // estação: segurar mostra o raio, soltar constrói
+  if(t&&(t.waterProd||t.powerProd||t.sewageProd)){ // estação: segurar mostra a área nova, soltar constrói
     gesture={kind:'place'};hoverTile=[tx,ty]}
   else if(t&&t.paint){gesture={kind:'paint',lastTile:[tx,ty]};build(tx,ty)}
   else gesture={kind:'tap',sx:p.x,sy:p.y,moved:false};
@@ -1087,9 +1106,9 @@ function openMayor(){
    <h2>🏛️ Gabinete do Prefeito</h2>
    <p><b>${S.name}</b> • mês ${S.month} • 👥 ${fmt(S.pop)} moradores (cabem ${fmt(s.capTotal)})<br>
    💼 ${fmt(s.jobs)} empregos • 💰 caixa: <b>${fmt(S.money)}</b></p>
-   <div class="row"><span>💧 Água tratada</span><span class="v">${s.wProd} produz / ${s.wUse} consome</span></div>
-   <div class="row"><span>⚡ Energia</span><span class="v">${s.pProd} produz / ${s.pUse} consome</span></div>
-   <div class="row"><span>♻️ Saneamento</span><span class="v">${s.sProd} trata / ${s.sUse} de esgoto</span></div>
+   <div class="row"><span>💧 Água tratada</span><span class="v">${s.aguaPct}% da cidade coberta • ${s.wProd} produz / ${s.wUse} consome</span></div>
+   <div class="row"><span>⚡ Energia</span><span class="v">${s.energiaPct}% da cidade coberta • ${s.pProd} produz / ${s.pUse} consome</span></div>
+   <div class="row"><span>♻️ Saneamento</span><span class="v">${s.saneamento}% da cidade coberta • ${s.sProd} trata / ${s.sUse} de esgoto</span></div>
    ${bar('🏥 Saúde',s.saude)}${bar('🏫 Educação',s.educ)}${bar('🚓 Segurança',s.seg)}
    ${bar('💼 Emprego',s.emprego)}${bar('😊 Felicidade',s.felicidade)}
    <h3 style="margin:14px 0 4px">📢 O povo reclama:</h3>
@@ -1124,15 +1143,15 @@ $('btnDay').onclick=()=>{night=!night;$('wrap').classList.toggle('night',night);
 $('btnWaterView').onclick=()=>{view=view==='agua'?'normal':'agua';
   $('btnWaterView').classList.toggle('on',view==='agua');
   $('btnPowerView').classList.remove('on');$('btnSewageView').classList.remove('on');
-  toast(view==='agua'?'💧 Azul = com água tratada • vermelho = sem cobertura':'Visão normal')};
+  simulate();toast(view==='agua'?`💧 Água: ${SIM.aguaPct}% da cidade coberta • vermelho = descoberto`:'Visão normal')};
 $('btnPowerView').onclick=()=>{view=view==='energia'?'normal':'energia';
   $('btnPowerView').classList.toggle('on',view==='energia');
   $('btnWaterView').classList.remove('on');$('btnSewageView').classList.remove('on');
-  toast(view==='energia'?'⚡ Amarelo = com luz • vermelho = sem cobertura':'Visão normal')};
+  simulate();toast(view==='energia'?`⚡ Energia: ${SIM.energiaPct}% da cidade coberta • vermelho = descoberto`:'Visão normal')};
 $('btnSewageView').onclick=()=>{view=view==='esgoto'?'normal':'esgoto';
   $('btnSewageView').classList.toggle('on',view==='esgoto');
   $('btnWaterView').classList.remove('on');$('btnPowerView').classList.remove('on');
-  toast(view==='esgoto'?'♻️ Verde = com saneamento • vermelho = sem cobertura':'Visão normal')};
+  simulate();toast(view==='esgoto'?`♻️ Saneamento: ${SIM.saneamento}% da cidade coberta • vermelho = descoberto`:'Visão normal')};
 $('btnPhoto').onclick=()=>{const a=document.createElement('a');
   a.download=S.name.replace(/\s+/g,'-').toLowerCase()+'.png';
   a.href=cv.toDataURL('image/png');a.click();toast('📸 Foto da cidade salva!')};
