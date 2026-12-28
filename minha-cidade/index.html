@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Minha Cidade — Prefeito Leandro</title>
+<meta name="theme-color" content="#1b7a43">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#87ceeb}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#top{background:linear-gradient(180deg,#14532d,#1b7a43);color:#fff;padding:6px 8px calc(6px);box-shadow:0 2px 8px rgba(0,0,0,.35);z-index:5}
+#toprow{display:flex;align-items:center;gap:6px}
+#cityname{font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+#cityname small{display:block;font-size:11px;font-weight:600;opacity:.85}
+.chip{background:rgba(255,255,255,.16);border-radius:999px;padding:3px 9px;font-size:13px;font-weight:700;white-space:nowrap}
+.chip.bad{background:#dc2626}
+.tbtn{background:#facc15;border:none;border-radius:10px;padding:7px 10px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 2px 0 #a16207}
+.tbtn:active{transform:translateY(2px);box-shadow:none}
+#meters{display:flex;gap:5px;margin-top:6px;overflow-x:auto;scrollbar-width:none}
+#meters::-webkit-scrollbar{display:none}
+.meter{flex:1;min-width:64px;background:rgba(0,0,0,.25);border-radius:9px;padding:3px 6px;font-size:11px;font-weight:700}
+.meter .bar{height:6px;background:rgba(255,255,255,.25);border-radius:99px;margin-top:2px;overflow:hidden}
+.meter .fill{height:100%;border-radius:99px;background:#4ade80;transition:width .5s}
+.meter.warn .fill{background:#f87171}
+#ticker{background:#fef9c3;color:#713f12;font-size:13px;font-weight:700;padding:4px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:5}
+#wrap{flex:1;position:relative;overflow:hidden;background:linear-gradient(180deg,#7dd3fc 0%,#bae6fd 34%,#86efac 100%)}
+#wrap.night{background:linear-gradient(180deg,#0f172a 0%,#1e293b 40%,#14532d 100%)}
+canvas{position:absolute;inset:0;touch-action:none}
+#viewbtns{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:4}
+.vbtn{width:46px;height:46px;border-radius:50%;border:2px solid rgba(0,0,0,.15);background:rgba(255,255,255,.92);font-size:20px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.vbtn.on{background:#facc15}
+#toast{position:absolute;left:50%;top:14px;transform:translateX(-50%) translateY(-80px);background:#14532d;color:#fff;font-weight:800;padding:10px 16px;border-radius:14px;z-index:9;transition:transform .35s;max-width:92%;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.4);font-size:15px}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#bottom{background:#fffbeb;border-top:3px solid #facc15;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+#cats{display:flex;gap:4px;padding:6px 6px 0;overflow-x:auto;scrollbar-width:none}
+#cats::-webkit-scrollbar{display:none}
+.cat{border:2px solid #e7e5e4;background:#fff;border-radius:12px;padding:6px 10px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;color:#44403c}
+.cat.on{background:#1b7a43;color:#fff;border-color:#14532d}
+#tools{display:flex;gap:6px;padding:7px 6px 9px;overflow-x:auto;scrollbar-width:none}
+#tools::-webkit-scrollbar{display:none}
+.tool{min-width:74px;border:3px solid #e7e5e4;background:#fff;border-radius:14px;padding:5px 4px 4px;text-align:center;cursor:pointer;color:#292524}
+.tool .ic{font-size:27px;line-height:1.15}
+.tool .nm{font-size:11.5px;font-weight:800;line-height:1.1}
+.tool .pr{font-size:11px;font-weight:700;color:#15803d}
+.tool.on{border-color:#f59e0b;background:#fef3c7;box-shadow:0 0 0 2px #fde68a}
+.tool.poor .pr{color:#dc2626}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:88%;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 4px;font-size:21px;color:#14532d}
+.sheet p{color:#44403c;font-size:14.5px;line-height:1.45}
+.bigbtn{display:block;width:100%;border:none;border-radius:14px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;margin:8px 0;background:#1b7a43;color:#fff}
+.bigbtn.alt{background:#facc15;color:#713f12}
+.bigbtn.ghost{background:#f5f5f4;color:#292524}
+.bigbtn.danger{background:#fee2e2;color:#991b1b}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid #f5f5f4;font-size:15px;font-weight:600}
+.row .v{font-weight:800}
+.repbar{height:10px;background:#e7e5e4;border-radius:99px;overflow:hidden;flex:1;margin:0 10px}
+.repbar i{display:block;height:100%;background:#22c55e;border-radius:99px}
+input[type=text]{width:100%;padding:12px;border:2px solid #d6d3d1;border-radius:12px;font-size:16px;font-weight:700}
+input[type=range]{width:100%;accent-color:#1b7a43;height:34px}
+.cityitem{display:flex;gap:8px;align-items:center;border:2px solid #e7e5e4;border-radius:14px;padding:10px;margin:8px 0}
+.cityitem b{flex:1;font-size:16px}
+.cityitem button{border:none;border-radius:10px;padding:9px 12px;font-weight:800;cursor:pointer}
+.complaint{background:#fef9c3;border-left:5px solid #facc15;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:14px;font-weight:600;color:#713f12}
+.okmsg{background:#dcfce7;border-left:5px solid #22c55e;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:14px;font-weight:600;color:#14532d}
+#welcome .sheet{text-align:center}
+#welcome .face{font-size:64px}
+.kbd{background:#f5f5f4;border-radius:6px;padding:1px 7px;font-weight:800}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <div id="toprow">
+      <div id="cityname">🏛️ Minha Cidade<small>Prefeito Leandro</small></div>
+      <div class="chip" id="chipPop">👥 0</div>
+      <div class="chip" id="chipMoney">💰 5.000</div>
+      <button class="tbtn" id="btnMayor">🏛️ Gabinete</button>
+    </div>
+    <div id="meters"></div>
+  </div>
+  <div id="ticker">📢 Bem-vindo, Prefeito! Construa ruas, casas, água e energia pra cidade nascer.</div>
+  <div id="wrap">
+    <canvas id="cv"></canvas>
+    <div id="toast"></div>
+    <div id="viewbtns">
+      <button class="vbtn" id="btnDay" title="Dia/noite">🌙</button>
+      <button class="vbtn" id="btnWaterView" title="Ver rede de água">💧</button>
+      <button class="vbtn" id="btnPowerView" title="Ver rede de energia">⚡</button>
+      <button class="vbtn" id="btnPhoto" title="Foto da cidade">📸</button>
+    </div>
+  </div>
+  <div id="bottom">
+    <div id="cats"></div>
+    <div id="tools"></div>
+  </div>
+</div>
+
+<div class="modal" id="welcome"><div class="sheet">
+  <div class="face">🏛️</div>
+  <h2>Bem-vindo, Prefeito Leandro!</h2>
+  <p>Você administra a cidade. Construa do seu gosto — mas pra cidade <b>funcionar</b>, o povo precisa de <b>rua, água tratada, energia, hospital, escola, segurança e emprego</b>.</p>
+  <p>🛣️ Faça ruas &nbsp;•&nbsp; 🏠 Coloque casas do lado da rua<br>
+  💧 Estação de água + canos até as casas<br>
+  ⚡ Usina + fios até as casas<br>
+  🏥 Hospital, escola e delegacia cobrem a vizinhança</p>
+  <p>Arraste o dedo pra pintar rua/cano/fio. Dois dedos: mover e dar zoom.</p>
+  <label style="font-weight:800;text-align:left;display:block">Nome da sua cidade:</label>
+  <input type="text" id="welcomeName" maxlength="24" value="Cidade do Leandro">
+  <button class="bigbtn" id="btnStart">▶️ Começar a governar!</button>
+</div></div>
+
+<div class="modal" id="mayor"><div class="sheet" id="mayorSheet"></div></div>
+<div class="modal" id="cities"><div class="sheet" id="citiesSheet"></div></div>
+
+<script>
+'use strict';
+/* ============ MINHA CIDADE — sandbox de prefeito ============ */
+const N=18;                       // grade 18x18
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('pt-BR');
+
+/* catálogo de construções */
+const TOOLS={
+ mover:{cat:'geral',ic:'✋',nm:'Mover',pr:0},
+ demolir:{cat:'geral',ic:'🧨',nm:'Demolir',pr:0},
+ rua:{cat:'ruas',ic:'🛣️',nm:'Rua',pr:10,paint:1},
+ ponte:{cat:'ruas',ic:'🌉',nm:'Ponte',pr:60,paint:1,info:'sobre a água'},
+ casa:{cat:'morar',ic:'🏠',nm:'Casa',pr:100,cap:6,water:2,power:2},
+ casagrande:{cat:'morar',ic:'🏡',nm:'Casa grande',pr:250,cap:14,water:4,power:4},
+ mansao:{cat:'morar',ic:'🏰',nm:'Mansão',pr:800,cap:10,water:6,power:6},
+ predio:{cat:'morar',ic:'🏢',nm:'Prédio',pr:900,cap:60,water:14,power:14},
+ morro:{cat:'morar',ic:'🏘️',nm:'Morro colorido',pr:400,cap:80,water:16,power:16},
+ eta:{cat:'agua',ic:'💧',nm:'Estação de água',pr:600,waterProd:120,info:'trata a água'},
+ caixa:{cat:'agua',ic:'🛢️',nm:'Caixa d’água',pr:200,waterProd:45},
+ cano:{cat:'agua',ic:'🔵',nm:'Cano',pr:5,paint:1,info:'liga a água'},
+ solar:{cat:'energia',ic:'☀️',nm:'Usina solar',pr:700,powerProd:90},
+ eolica:{cat:'energia',ic:'🌬️',nm:'Eólica',pr:500,powerProd:55},
+ termo:{cat:'energia',ic:'🏭',nm:'Termelétrica',pr:1200,powerProd:200},
+ fio:{cat:'energia',ic:'⚡',nm:'Fio/poste',pr:5,paint:1,info:'liga a luz'},
+ hospital:{cat:'servicos',ic:'🏥',nm:'Hospital',pr:900,water:8,power:8,radius:6,service:'saude'},
+ escola:{cat:'servicos',ic:'🏫',nm:'Escola',pr:600,water:5,power:5,radius:5,service:'educacao'},
+ delegacia:{cat:'servicos',ic:'🚓',nm:'Delegacia',pr:600,water:4,power:4,radius:6,service:'seguranca'},
+ bombeiros:{cat:'servicos',ic:'🚒',nm:'Bombeiros',pr:600,water:6,power:4,radius:6,service:'seguranca'},
+ igreja:{cat:'servicos',ic:'⛪',nm:'Igreja',pr:400,water:3,power:3,radius:4,service:'felicidade'},
+ mercado:{cat:'trabalho',ic:'🛒',nm:'Mercado',pr:500,water:5,power:5,jobs:25},
+ shopping:{cat:'trabalho',ic:'🛍️',nm:'Shopping',pr:1500,water:14,power:16,jobs:90},
+ fabrica:{cat:'trabalho',ic:'🏭',nm:'Fábrica',pr:1000,water:12,power:18,jobs:70},
+ escritorio:{cat:'trabalho',ic:'🏙️',nm:'Escritórios',pr:1100,water:8,power:12,jobs:80},
+ praca:{cat:'lazer',ic:'⛲',nm:'Praça',pr:200,water:3,power:2,radius:4,service:'felicidade'},
+ parque:{cat:'lazer',ic:'🌳',nm:'Parque',pr:250,radius:4,service:'felicidade'},
+ campo:{cat:'lazer',ic:'⚽',nm:'Campo',pr:350,water:4,power:3,radius:5,service:'felicidade'},
+ lago:{cat:'lazer',ic:'🏖️',nm:'Lago',pr:150,paint:1},
+ arvore:{cat:'lazer',ic:'🌲',nm:'Árvore',pr:10,paint:1},
+ poste:{cat:'lazer',ic:'💡',nm:'Poste de luz',pr:20},
+ esgoto:{cat:'agua',ic:'♻️',nm:'Esgoto/lixo',pr:500,water:0,power:5,radius:7,service:'saude',info:'saneamento'},
+};
+const CATS=[['geral','✋ Geral'],['ruas','🛣️ Ruas'],['morar','🏠 Morar'],['agua','💧 Água'],['energia','⚡ Energia'],['servicos','🏥 Serviços'],['trabalho','💼 Emprego'],['lazer','🌳 Lazer']];
+const RES=['casa','casagrande','mansao','predio','morro'];
+
+/* estado */
+let S=null;
+function newCity(name){
+  return {name:name||'Cidade do Leandro',money:5000,tax:10,month:1,pop:0,
+    tiles:{},pipe:{},wire:{},occ:{},level:{},born:{},milestone:0,created:Date.now()};
+}
+const key=(x,y)=>x+','+y;
+const inB=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
+function tile(x,y){return S.tiles[key(x,y)]||null}
+
+/* ===== redes: água e energia por BFS nos canos/fios ===== */
+function network(kind){ // rede só anda por cano/fio; prédio liga se encostar na rede energizada
+  const net=kind==='pipe'?S.pipe:S.wire;
+  const prodKey=kind==='pipe'?'waterProd':'powerProd';
+  const live=new Set(),q=[];
+  for(const k in S.tiles){const t=TOOLS[S.tiles[k]];if(t&&t[prodKey]){live.add(k);q.push(k)}}
+  while(q.length){const k=q.pop();const[x,y]=k.split(',').map(Number);
+    for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,nk=key(nx,ny);
+      if(!inB(nx,ny)||live.has(nk))continue;
+      if(net[nk]){live.add(nk);q.push(nk)}}}
+  const connected=new Set(live);
+  for(const k in S.tiles){const[x,y]=k.split(',').map(Number);
+    if(live.has(k)){connected.add(k);continue}
+    for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])
+      if(live.has(key(x+dx,y+dy))){connected.add(k);break}}
+  connected.liveNet=live;
+  return connected;
+}
+function production(kind){const pk=kind==='pipe'?'waterProd':'powerProd';let s=0;
+  for(const k in S.tiles){const t=TOOLS[S.tiles[k]];if(t&&t[pk])s+=t[pk]}return s}
+function consumption(kind){const ck=kind==='pipe'?'water':'power';let s=0;
+  for(const k in S.tiles){const t=TOOLS[S.tiles[k]];if(t&&t[ck])s+=t[ck]}return s}
+function nearRoad(x,y){for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){
+  const t=tile(x+dx,y+dy);if(t==='rua'||t==='ponte')return true}return false}
+function coverage(service){ // conjunto de lotes residenciais cobertos
+  const cov=new Set();
+  for(const k in S.tiles){const t=TOOLS[S.tiles[k]];if(!t||t.service!==service)continue;
+    const[x,y]=k.split(',').map(Number),r=t.radius||4;
+    for(let i=x-r;i<=x+r;i++)for(let j=y-r;j<=y+r;j++)
+      if(inB(i,j)&&Math.abs(i-x)+Math.abs(j-y)<=r)cov.add(key(i,j));}
+  return cov;
+}
+let SIM=null;
+function simulate(){
+  const wNet=network('pipe'),pNet=network('wire');
+  const wProd=production('pipe'),pProd=production('wire');
+  const wUse=consumption('water'),pUse=consumption('power');
+  const wOK=wProd>=wUse,pOK=pProd>=pUse;
+  const cov={saude:coverage('saude'),educacao:coverage('educacao'),
+             seguranca:coverage('seguranca'),felicidade:coverage('felicidade')};
+  let pop=0,capTotal=0,jobs=0,noWater=0,noPower=0,noRoad=0,homes=0;
+  const info={};
+  for(const k in S.tiles){const type=S.tiles[k],t=TOOLS[type];if(!t)continue;
+    if(t.jobs)jobs+=t.jobs;
+    if(!RES.includes(type))continue;
+    homes++;const[x,y]=k.split(',').map(Number);
+    const hasW=wNet.has(k)&&wOK,hasP=pNet.has(k)&&pOK,hasR=nearRoad(x,y);
+    if(!hasW)noWater++;if(!hasP)noPower++;if(!hasR)noRoad++;
+    let frac=1;if(!hasW)frac*=.25;if(!hasP)frac*=.4;if(!hasR)frac*=.3;
+    const lvl=(hasW&&hasP&&hasR)?3:(hasW||hasP)?2:1;
+    S.level[k]=lvl;
+    const cap=Math.round(t.cap*(lvl===3?1.25:1));
+    capTotal+=cap;
+    const target=Math.round(cap*frac);
+    const cur=S.occ[k]||0;
+    S.occ[k]=cur+Math.sign(target-cur)*Math.min(Math.abs(target-cur),Math.max(1,Math.round(cap*.2)));
+    pop+=S.occ[k];
+    info[k]={hasW,hasP,hasR,lvl,
+      saude:cov.saude.has(k),educacao:cov.educacao.has(k),
+      seguranca:cov.seguranca.has(k),felicidade:cov.felicidade.has(k)};
+  }
+  S.pop=pop;
+  const pct=f=>homes?Math.round(100*Object.values(info).filter(f).length/homes):100;
+  const saude=pct(i=>i.saude),educ=pct(i=>i.educacao),seg=pct(i=>i.seguranca);
+  const emprego=pop?Math.min(100,Math.round(100*jobs/Math.max(1,pop*.45))):100;
+  const aguaPct=wUse?Math.min(100,Math.round(100*wProd/wUse)):100;
+  const energiaPct=pUse?Math.min(100,Math.round(100*pProd/pUse)):100;
+  const felicidade=homes?Math.round((pct(i=>i.felicidade)+saude+educ+seg+emprego+
+      (noWater?40:100)+(noPower?55:100))/7):100;
+  SIM={wNet,pNet,wProd,pProd,wUse,pUse,pop,capTotal,jobs,homes,noWater,noPower,noRoad,
+       saude,educ,seg,emprego,aguaPct,energiaPct,felicidade,info};
+  return SIM;
+}
+function complaints(){
+  const c=[],s=SIM;if(!s)return c;
+  if(s.noWater)c.push(`💧 Falta água tratada em ${s.noWater} casa(s), Prefeito! Ligue canos da estação até elas.`);
+  if(s.noPower)c.push(`⚡ ${s.noPower} casa(s) sem luz! Puxe fios da usina até lá.`);
+  if(s.noRoad)c.push(`🛣️ ${s.noRoad} casa(s) sem rua do lado — o povo não consegue chegar!`);
+  if(s.homes&&s.saude<60)c.push('🏥 O povo pede um hospital por perto!');
+  if(s.homes&&s.educ<60)c.push('🏫 As crianças precisam de escola perto de casa!');
+  if(s.homes&&s.seg<60)c.push('🚓 Falta segurança: delegacia ou bombeiros na vizinhança!');
+  if(s.pop>30&&s.emprego<60)c.push('💼 O povo quer emprego: mercado, shopping ou fábrica!');
+  if(s.wUse>s.wProd&&s.wProd>0)c.push('💧 A estação de água não dá conta: construa outra!');
+  if(s.pUse>s.pProd&&s.pProd>0)c.push('⚡ A usina não dá conta: mais energia, Prefeito!');
+  if(S.money<0)c.push('💸 O caixa tá no vermelho! Pegue um empréstimo no Gabinete.');
+  return c;
+}
+const MILESTONES=[[25,'🌱 Sua cidade virou uma VILA!'],[100,'🏘️ Agora é um BAIRRO de verdade!'],
+ [300,'🏙️ Virou CIDADE! O povo te entrega a chave da cidade 🔑'],[700,'🌆 CIDADE GRANDE, Prefeito!'],
+ [1500,'👑 METRÓPOLE! Leandro, o maior prefeito da região!']];
+
+/* ===== economia mensal ===== */
+function monthlyTick(){
+  simulate();S.month++;
+  const taxes=Math.round(S.pop*S.tax*.55);
+  let maint=0;for(const k in S.tiles){const t=TOOLS[S.tiles[k]];if(t)maint+=Math.round((t.pr||0)*.012)}
+  S.money+=taxes-maint;
+  for(const[lim,msg]of MILESTONES)if(S.pop>=lim&&S.milestone<lim){S.milestone=lim;toast(msg);fanfare()}
+  updateHUD();saveCurrent();
+}
+/* ===== desenho isométrico ===== */
+const cv=$('cv'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1,cam={x:0,y:0,z:1},night=false,view='normal';
+let tool='rua',cat='ruas',cars=[],clouds=[],particles=[];
+const TW=64,TH=32;
+function resize(){const r=$('wrap').getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);
+  W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px'}
+addEventListener('resize',resize);
+function iso(x,y){return[(x-y)*TW/2,(x+y)*TH/2]}
+function toScreen(x,y){const[a,b]=iso(x,y);return[a*cam.z+cam.x,b*cam.z+cam.y]}
+function toTile(px,py){const a=(px-cam.x)/cam.z,b=(py-cam.y)/cam.z;
+  const x=(a/(TW/2)+b/(TH/2))/2,y=(b/(TH/2)-a/(TW/2))/2;return[Math.floor(x+.5),Math.floor(y+.5)]}
+function fitCam(){cam.z=Math.min(W/(N*TW*.72),H/(N*TH*.78))||1;
+  const[cx,cy]=iso(N/2,N/2);cam.x=W/2-cx*cam.z;cam.y=H*.46-cy*cam.z}
+const COLORS={casa:['#fde68a','#dc2626'],casagrande:['#bfdbfe','#1d4ed8'],mansao:['#fef3c7','#92400e'],
+ predio:['#e0e7ff','#4338ca'],morro:['#fbcfe8','#db2777'],hospital:['#ffffff','#dc2626'],
+ escola:['#fef9c3','#f59e0b'],delegacia:['#dbeafe','#1e40af'],bombeiros:['#fee2e2','#b91c1c'],
+ igreja:['#ffffff','#7c3aed'],mercado:['#dcfce7','#16a34a'],shopping:['#fae8ff','#a21caf'],
+ fabrica:['#e7e5e4','#57534e'],escritorio:['#cffafe','#0e7490'],eta:['#bae6fd','#0369a1'],
+ caixa:['#e0f2fe','#0284c7'],solar:['#fef9c3','#ca8a04'],eolica:['#f0fdf4','#65a30d'],
+ termo:['#ffedd5','#c2410c'],esgoto:['#d1fae5','#059669'],praca:['#bbf7d0','#16a34a'],
+ campo:['#4ade80','#15803d'],parque:['#86efac','#166534']};
+const HEIGHT={casa:26,casagrande:34,mansao:44,predio:95,morro:52,hospital:62,escola:40,
+ delegacia:38,bombeiros:38,igreja:58,mercado:36,shopping:56,fabrica:48,escritorio:88,
+ eta:34,caixa:52,solar:12,eolica:70,termo:66,esgoto:26,praca:6,campo:3,parque:8,poste:34,arvore:30};
+function poly(pts,fill){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+  ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
+  r=Math.min(255,r*f);g=Math.min(255,g*f);b=Math.min(255,b*f);
+  return `rgb(${r|0},${g|0},${b|0})`}
+function diamond(cx,cy,w,h,fill){poly([[cx,cy-h/2],[cx+w/2,cy],[cx,cy+h/2],[cx-w/2,cy]],fill)}
+function box(cx,cy,w,hgt,wall,roof){
+  const hw=w/2,hh=w/4;
+  poly([[cx-hw,cy],[cx,cy+hh],[cx,cy+hh-hgt],[cx-hw,cy-hgt]],shade(wall,.78));
+  poly([[cx+hw,cy],[cx,cy+hh],[cx,cy+hh-hgt],[cx+hw,cy-hgt]],shade(wall,.95));
+  diamond(cx,cy-hgt,w,w/2,roof);
+  // janelinhas
+  ctx.fillStyle=night?'#fde047':'rgba(30,64,175,.55)';
+  const rows=Math.max(1,Math.floor(hgt/16));
+  for(let r=0;r<rows;r++)for(let c=0;c<3;c++){
+    const wx=cx-hw*.62+c*hw*.42,wy=cy-hgt+8+r*15;
+    if(wy<cy+hh-6)ctx.fillRect(wx,wy,Math.max(2,w*.07),Math.max(2,w*.09));}
+}
+function drawBuilding(type,cx,cy,z,grow){
+  const t=TOOLS[type],w=TW*.78*z;
+  const hgt=(HEIGHT[type]||30)*z*grow;
+  if(type==='arvore'){ctx.fillStyle='#92400e';ctx.fillRect(cx-2*z,cy-12*z*grow,4*z,12*z*grow);
+    ctx.fillStyle=night?'#14532d':'#16a34a';ctx.beginPath();
+    ctx.arc(cx,cy-22*z*grow,13*z,0,7);ctx.arc(cx-9*z,cy-15*z*grow,9*z,0,7);
+    ctx.arc(cx+9*z,cy-15*z*grow,9*z,0,7);ctx.fill();return}
+  if(type==='poste'){ctx.strokeStyle='#57534e';ctx.lineWidth=3*z;ctx.beginPath();
+    ctx.moveTo(cx,cy);ctx.lineTo(cx,cy-34*z*grow);ctx.stroke();
+    ctx.fillStyle=night?'#fef08a':'#e7e5e4';ctx.beginPath();ctx.arc(cx,cy-36*z*grow,5*z,0,7);ctx.fill();
+    if(night){const g=ctx.createRadialGradient(cx,cy-36*z,2,cx,cy-36*z,42*z);
+      g.addColorStop(0,'rgba(253,224,71,.5)');g.addColorStop(1,'rgba(253,224,71,0)');
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy-36*z,42*z,0,7);ctx.fill()}return}
+  if(type==='praca'||type==='parque'||type==='campo'){
+    diamond(cx,cy,TW*z,TH*z,COLORS[type][0]);
+    if(type==='campo'){ctx.strokeStyle='#fff';ctx.lineWidth=2*z;ctx.beginPath();
+      ctx.ellipse(cx,cy,12*z,6*z,0,0,7);ctx.stroke()}
+    if(type==='praca'){ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.ellipse(cx,cy,11*z,5.5*z,0,0,7);ctx.fill()}
+    ctx.font=`${20*z}px serif`;ctx.textAlign='center';ctx.fillText(t.ic,cx,cy-8*z);return}
+  if(type==='morro'){const cols=['#f472b6','#facc15','#38bdf8','#4ade80','#fb923c','#a78bfa'];
+    let seed=0;for(const ch of (cx+''+cy))seed+=ch.charCodeAt(0);
+    for(let i=0;i<6;i++){const ox=((seed*(i+3))%29-14)*z,oy=((seed*(i+5))%13-6)*z;
+      box(cx+ox,cy+oy,w*.42,(20+((seed+i*7)%26))*z*grow,cols[i%6],shade(cols[i%6],.7))}
+    return}
+  const[wall,roof]=COLORS[type]||['#e7e5e4','#78716c'];
+  box(cx,cy,w,hgt,wall,roof);
+  if(type==='mansao'){ctx.fillStyle='#38bdf8';ctx.beginPath();
+    ctx.ellipse(cx+w*.28,cy+6*z,13*z,6*z,0,0,7);ctx.fill()}
+  if(type==='eolica'){ctx.strokeStyle='#e7e5e4';ctx.lineWidth=3*z;
+    for(let i=0;i<3;i++){const a=Date.now()/700+i*2.09;ctx.beginPath();
+      ctx.moveTo(cx,cy-hgt);ctx.lineTo(cx+Math.cos(a)*20*z,cy-hgt+Math.sin(a)*20*z);ctx.stroke()}}
+  ctx.font=`${Math.max(13,19*z)}px serif`;ctx.textAlign='center';
+  ctx.fillText(t.ic,cx,cy-hgt-6*z);
+}
+let frame=0;
+function draw(){
+  frame++;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+  // nuvens / estrelas
+  if(night){ctx.fillStyle='#fef9c3';for(let i=0;i<40;i++){
+    ctx.fillRect((i*137)%W,(i*61)%(H*.3),2,2)}}
+  ctx.font='34px serif';ctx.textAlign='center';
+  for(const c of clouds){c.x+=c.v;if(c.x>W+60)c.x=-60;
+    ctx.globalAlpha=night?.25:.9;ctx.fillText('☁️',c.x,c.y);ctx.globalAlpha=1}
+  const z=cam.z,now=Date.now();
+  // chão + ruas + água
+  for(let s=0;s<2*N-1;s++)for(let x=0;x<N;x++){const y=s-x;if(y<0||y>=N)continue;
+    const[cx,cy]=toScreen(x,y),t=tile(x,y);
+    const grass=(x+y)%2?(night?'#166534':'#4ade80'):(night?'#14532d':'#22c55e');
+    diamond(cx,cy,TW*z+1,TH*z+1,t==='lago'?(night?'#075985':'#38bdf8'):grass);
+    if(t==='lago'){ctx.fillStyle='rgba(255,255,255,.5)';
+      ctx.beginPath();ctx.ellipse(cx-8*z,cy-2*z,9*z,3*z,0,0,7);ctx.fill()}
+    if(t==='rua'||t==='ponte'){
+      diamond(cx,cy,TW*z,TH*z,t==='ponte'?'#b45309':(night?'#292524':'#44403c'));
+      ctx.strokeStyle='#facc15';ctx.lineWidth=Math.max(1,2*z);ctx.setLineDash([6*z,6*z]);
+      const nb=(dx,dy)=>{const u=tile(x+dx,y+dy);return u==='rua'||u==='ponte'};
+      ctx.beginPath();
+      if(nb(1,0)||nb(-1,0)){const[a,b]=toScreen(x+.5,y);const[c,d]=toScreen(x-.5,y);
+        ctx.moveTo(c,d);ctx.lineTo(a,b)}
+      if(nb(0,1)||nb(0,-1)){const[a,b]=toScreen(x,y+.5);const[c,d]=toScreen(x,y-.5);
+        ctx.moveTo(c,d);ctx.lineTo(a,b)}
+      if(!nb(1,0)&&!nb(-1,0)&&!nb(0,1)&&!nb(0,-1)){ctx.moveTo(cx-10*z,cy);ctx.lineTo(cx+10*z,cy)}
+      ctx.stroke();ctx.setLineDash([]);}
+  }
+  // redes (visão água/energia ou sempre discreto)
+  const drawNet=(net,energized,color,dy)=>{
+    ctx.strokeStyle=color;ctx.lineWidth=Math.max(2,4*z);ctx.lineCap='round';
+    for(const k in net){const[x,y]=k.split(',').map(Number);const[cx,cy]=toScreen(x,y);
+      ctx.globalAlpha=energized&&energized.has(k)?.95:.35;
+      ctx.beginPath();ctx.arc(cx,cy+dy,4*z,0,7);ctx.fillStyle=color;ctx.fill();
+      for(const[dx,dy2]of[[1,0],[0,1]]){if(net[key(x+dx,y+dy2)]){
+        const[a,b]=toScreen(x+dx,y+dy2);ctx.beginPath();
+        ctx.moveTo(cx,cy+dy);ctx.lineTo(a,b+dy);ctx.stroke()}}}
+    ctx.globalAlpha=1;};
+  if(view==='agua')drawNet(S.pipe,SIM&&SIM.wNet,'#0284c7',3*z);
+  if(view==='energia')drawNet(S.wire,SIM&&SIM.pNet,'#eab308',-3*z);
+  // construções (ordem isométrica)
+  for(let s=0;s<2*N-1;s++)for(let x=0;x<N;x++){const y=s-x;if(y<0||y>=N)continue;
+    const t=tile(x,y);if(!t||t==='rua'||t==='ponte'||t==='lago')continue;
+    const[cx,cy]=toScreen(x,y),k=key(x,y);
+    const age=S.born[k]?Math.min(1,(now-S.born[k])/450):1;
+    const grow=age<1?(0.2+0.8*age)*(1+Math.sin(age*Math.PI)*.12):1;
+    drawBuilding(t,cx,cy,z,grow);
+    // avisos
+    if(SIM&&SIM.info[k]&&RES.includes(t)){
+      const inf=SIM.info[k];let badge='';
+      if(!inf.hasW)badge='💧';else if(!inf.hasP)badge='⚡';else if(!inf.hasR)badge='🛣️';
+      if(badge&&Math.floor(now/600)%2===0){ctx.font=`${17*z}px serif`;
+        ctx.fillText(badge,cx+TW*.3*z,cy-(HEIGHT[t]||30)*z-16*z)}
+      if(night&&!inf.hasP){ctx.fillStyle='rgba(0,0,0,.45)';
+        diamond(cx,cy,TW*z,TH*z,'rgba(0,0,0,.35)')}
+    }
+  }
+  // carrinhos
+  updateCars();
+  for(const c of cars){const[cx,cy]=toScreen(c.x,c.y);
+    ctx.font=`${17*z}px serif`;ctx.fillText(c.ic,cx,cy-6*z)}
+  // partículas
+  particles=particles.filter(p=>now-p.t<700);
+  for(const p of particles){const[cx,cy]=toScreen(p.x,p.y);
+    ctx.globalAlpha=1-(now-p.t)/700;ctx.font=`${15*z}px serif`;
+    ctx.fillText(p.ic,cx+p.dx*z,cy-30*z-(now-p.t)/18*z);ctx.globalAlpha=1}
+  if(night){ctx.fillStyle='rgba(15,23,42,.18)';ctx.fillRect(0,0,W,H)}
+  requestAnimationFrame(draw);
+}
+function updateCars(){
+  const roads=[];for(const k in S.tiles)if(S.tiles[k]==='rua'||S.tiles[k]==='ponte')
+    roads.push(k.split(',').map(Number));
+  const want=Math.min(14,Math.floor((SIM?SIM.pop:0)/25)+ (roads.length>4?2:0));
+  while(cars.length<want&&roads.length){const r=roads[Math.random()*roads.length|0];
+    cars.push({x:r[0],y:r[1],tx:r[0],ty:r[1],ic:['🚗','🚙','🛵','🚕','🚌'][Math.random()*5|0]})}
+  if(cars.length>want)cars.length=want;
+  for(const c of cars){
+    if(Math.abs(c.x-c.tx)<.05&&Math.abs(c.y-c.ty)<.05){
+      const opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>{
+        const t=tile(Math.round(c.x)+dx,Math.round(c.y)+dy);return t==='rua'||t==='ponte'});
+      if(opts.length){const[dx,dy]=opts[Math.random()*opts.length|0];
+        c.tx=Math.round(c.x)+dx;c.ty=Math.round(c.y)+dy}}
+    c.x+=(c.tx-c.x)*.045;c.y+=(c.ty-c.y)*.045;
+  }
+}
+function burst(x,y){for(let i=0;i<7;i++)particles.push({x,y,t:Date.now(),
+  dx:(Math.random()*44-22),ic:['✨','⭐','🎉','💨'][i%4]})}
+
+/* ===== som ===== */
+let AC=null;
+function beep(f,d=.12,type='sine',g=.12){try{AC=AC||new(window.AudioContext||webkitAudioContext)();
+  const o=AC.createOscillator(),gn=AC.createGain();o.type=type;o.frequency.value=f;
+  gn.gain.setValueAtTime(g,AC.currentTime);gn.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
+  o.connect(gn).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const popSnd=()=>{beep(520,.1,'triangle');setTimeout(()=>beep(780,.12,'triangle'),60)};
+const fanfare=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.22,'triangle',.14),i*130));
+
+/* ===== HUD ===== */
+let toastTimer=null;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3400)}
+const METERS=[['agua','💧 Água'],['energia','⚡ Luz'],['saude','🏥 Saúde'],
+ ['educ','🏫 Escola'],['seg','🚓 Segurança'],['emprego','💼 Emprego'],['felicidade','😊 Feliz']];
+function updateHUD(){
+  simulate();
+  $('cityname').innerHTML=`🏛️ ${S.name}<small>Prefeito Leandro • mês ${S.month}</small>`;
+  $('chipPop').textContent='👥 '+fmt(S.pop);
+  const mc=$('chipMoney');mc.textContent='💰 '+fmt(S.money);
+  mc.classList.toggle('bad',S.money<0);
+  const vals={agua:SIM.aguaPct,energia:SIM.energiaPct,saude:SIM.saude,educ:SIM.educ,
+    seg:SIM.seg,emprego:SIM.emprego,felicidade:SIM.felicidade};
+  $('meters').innerHTML=METERS.map(([k,nm])=>
+    `<div class="meter ${vals[k]<60?'warn':''}">${nm} ${vals[k]}%<div class="bar"><div class="fill" style="width:${vals[k]}%"></div></div></div>`).join('');
+  const c=complaints();
+  $('ticker').textContent=c.length?('📢 '+c[Math.floor(Date.now()/6000)%c.length])
+    :'📢 O povo tá feliz, Prefeito! Cidade funcionando 🎉';
+  renderTools();
+}
+
+/* ===== menu de construção ===== */
+function renderCats(){
+  $('cats').innerHTML=CATS.map(([k,nm])=>
+    `<button class="cat ${cat===k?'on':''}" data-cat="${k}">${nm}</button>`).join('');
+  document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;renderCats();renderTools()});
+}
+function renderTools(){
+  const list=Object.entries(TOOLS).filter(([,t])=>t.cat===cat);
+  $('tools').innerHTML=list.map(([k,t])=>
+    `<button class="tool ${tool===k?'on':''} ${S&&S.money<t.pr?'poor':''}" data-tool="${k}">
+      <div class="ic">${t.ic}</div><div class="nm">${t.nm}</div>
+      <div class="pr">${t.pr?'💰 '+fmt(t.pr):'grátis'}${t.info?' • '+t.info:''}</div></button>`).join('');
+  document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;beep(660,.06);renderTools()});
+}
+
+/* ===== construir ===== */
+function build(x,y){
+  if(!inB(x,y))return;
+  const k=key(x,y),t=TOOLS[tool],cur=tile(x,y);
+  if(tool==='mover')return;
+  if(tool==='demolir'){
+    if(S.pipe[k]&&!cur){delete S.pipe[k]}
+    else if(S.wire[k]&&!cur){delete S.wire[k]}
+    else if(cur){delete S.tiles[k];delete S.occ[k];delete S.level[k]}
+    else return;
+    beep(160,.18,'sawtooth',.08);burst(x,y);afterChange();return;
+  }
+  if(tool==='cano'||tool==='fio'){
+    const net=tool==='cano'?S.pipe:S.wire;
+    if(net[k])return;
+    if(!pay(t.pr))return;
+    net[k]=1;beep(tool==='cano'?440:880,.07,'triangle',.07);afterChange();return;
+  }
+  if(tool==='ponte'&&cur!=='lago'){toast('🌉 Ponte só sobre o lago!');return}
+  if(tool==='rua'&&cur==='lago'){tool='ponte';build(x,y);tool='rua';return}
+  if(cur===tool)return;
+  if(cur&&!['arvore'].includes(cur)&&tool!=='rua'&&tool!=='ponte'){
+    toast('Aí já tem construção — demole primeiro 🧨');return}
+  if(cur&&tool==='rua'&&cur!=='arvore'){toast('Aí já tem construção 🧨');return}
+  if(!pay(t.pr))return;
+  S.tiles[k]=tool;S.born[k]=Date.now();
+  if(RES.includes(tool))S.occ[k]=S.occ[k]||0;
+  popSnd();burst(x,y);afterChange();
+}
+function pay(pr){if(S.money<pr){toast('💸 Sem dinheiro! Pegue empréstimo no 🏛️ Gabinete');beep(200,.2,'square',.08);return false}
+  S.money-=pr;return true}
+let saveT=null;
+function afterChange(){simulate();updateHUD();
+  clearTimeout(saveT);saveT=setTimeout(saveCurrent,600)}
+
+/* ===== toque: pintar, mover, zoom ===== */
+const pointers=new Map();let lastPinch=0,painting=false,lastTile='';
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===1&&tool!=='mover'){painting=true;lastTile='';
+    const r=cv.getBoundingClientRect();tapAt(e.clientX-r.left,e.clientY-r.top)}});
+cv.addEventListener('pointermove',e=>{
+  if(!pointers.has(e.pointerId))return;
+  const prev=pointers.get(e.pointerId);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===2){
+    const[a,b]=[...pointers.values()];
+    const d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(lastPinch){cam.z=Math.max(.35,Math.min(2.6,cam.z*d/lastPinch))}
+    lastPinch=d;
+    cam.x+=(a.x-b.x)*0; // centro simples
+    painting=false;return;
+  }
+  if(tool==='mover'||!painting){
+    cam.x+=e.clientX-prev.x;cam.y+=e.clientY-prev.y;return;
+  }
+  const t=TOOLS[tool];
+  if(t&&t.paint){const r=cv.getBoundingClientRect();tapAt(e.clientX-r.left,e.clientY-r.top)}
+});
+const endPointer=e=>{pointers.delete(e.pointerId);if(pointers.size<2)lastPinch=0;
+  if(!pointers.size)painting=false};
+cv.addEventListener('pointerup',endPointer);
+cv.addEventListener('pointercancel',endPointer);
+cv.addEventListener('wheel',e=>{e.preventDefault();
+  cam.z=Math.max(.35,Math.min(2.6,cam.z*(e.deltaY<0?1.1:.9)))},{passive:false});
+function tapAt(px,py){const[x,y]=toTile(px,py);const k=key(x,y);
+  if(k===lastTile)return;lastTile=k;build(x,y)}
+
+/* ===== salvar várias cidades ===== */
+const LS='minhaCidade_v1';
+function loadAll(){try{return JSON.parse(localStorage.getItem(LS))||{cities:[],current:-1}}
+  catch(e){return{cities:[],current:-1}}}
+function saveAll(d){try{localStorage.setItem(LS,JSON.stringify(d))}catch(e){}}
+function saveCurrent(){const d=loadAll();
+  if(d.current<0){d.cities.push(S);d.current=d.cities.length-1}
+  else d.cities[d.current]=S;
+  saveAll(d)}
+function openCities(){
+  const d=loadAll();
+  $('citiesSheet').innerHTML=`<h2>🗂️ Minhas cidades</h2>
+    <p>Suas cidades ficam salvas neste aparelho.</p>`+
+    d.cities.map((c,i)=>`<div class="cityitem"><b>${i===d.current?'▶️ ':''}${c.name}<br>
+      <small>👥 ${fmt(c.pop||0)} moradores • mês ${c.month||1}</small></b>
+      <button style="background:#1b7a43;color:#fff" onclick="loadCity(${i})">Jogar</button>
+      <button style="background:#fee2e2;color:#991b1b" onclick="delCity(${i})">🗑️</button></div>`).join('')+
+    `<button class="bigbtn alt" onclick="newCityUI()">➕ Nova cidade (terreno vazio)</button>
+     <button class="bigbtn ghost" onclick="closeModal('cities')">Fechar</button>`;
+  $('cities').classList.add('open');
+}
+window.loadCity=i=>{const d=loadAll();saveCurrent();
+  const d2=loadAll();d2.current=i;saveAll(d2);S=d2.cities[i];
+  cars=[];closeModal('cities');fitCam();updateHUD();toast('🏛️ Bem-vindo de volta a '+S.name)};
+window.delCity=i=>{const d=loadAll();if(!confirm('Apagar "'+d.cities[i].name+'" pra sempre?'))return;
+  d.cities.splice(i,1);if(d.current>=d.cities.length)d.current=d.cities.length-1;
+  if(!d.cities.length){d.cities.push(newCity());d.current=0}
+  saveAll(d);S=d.cities[d.current];openCities();updateHUD()};
+window.newCityUI=()=>{const name=prompt('Nome da nova cidade:','Nova Cidade');if(name===null)return;
+  saveCurrent();const d=loadAll();d.cities.push(newCity(name.trim()||'Nova Cidade'));
+  d.current=d.cities.length-1;saveAll(d);S=d.cities[d.current];cars=[];
+  closeModal('cities');fitCam();updateHUD();toast('🌱 Terreno vazio, Prefeito. Boa obra!')};
+window.closeModal=id=>$(id).classList.remove('open');
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{
+  if(e.target===m&&m.id!=='welcome')m.classList.remove('open')}));
+
+/* ===== gabinete do prefeito ===== */
+function openMayor(){
+  simulate();const s=SIM,c=complaints();
+  const bar=(nm,v)=>`<div class="row"><span style="min-width:118px">${nm}</span>
+    <div class="repbar"><i style="width:${v}%;background:${v<60?'#ef4444':'#22c55e'}"></i></div>
+    <span class="v">${v}%</span></div>`;
+  $('mayorSheet').innerHTML=`
+   <h2>🏛️ Gabinete do Prefeito</h2>
+   <p><b>${S.name}</b> • mês ${S.month} • 👥 ${fmt(S.pop)} moradores (cabem ${fmt(s.capTotal)})<br>
+   💼 ${fmt(s.jobs)} empregos • 💰 caixa: <b>${fmt(S.money)}</b></p>
+   <div class="row"><span>💧 Água tratada</span><span class="v">${s.wProd} produz / ${s.wUse} consome</span></div>
+   <div class="row"><span>⚡ Energia</span><span class="v">${s.pProd} produz / ${s.pUse} consome</span></div>
+   ${bar('🏥 Saúde',s.saude)}${bar('🏫 Educação',s.educ)}${bar('🚓 Segurança',s.seg)}
+   ${bar('💼 Emprego',s.emprego)}${bar('😊 Felicidade',s.felicidade)}
+   <h3 style="margin:14px 0 4px">📢 O povo reclama:</h3>
+   ${c.length?c.map(x=>`<div class="complaint">${x}</div>`).join('')
+     :'<div class="okmsg">🎉 Nenhuma reclamação! O povo ama o Prefeito Leandro.</div>'}
+   <h3 style="margin:14px 0 0">🧾 Imposto da cidade: <span id="taxVal">${S.tax}%</span></h3>
+   <input type="range" id="taxRange" min="0" max="30" value="${S.tax}">
+   <p style="margin:0">Imposto maior = mais dinheiro, povo menos feliz.</p>
+   <button class="bigbtn alt" onclick="mayorAction('festa')">🎉 Festa da cidade (💰 300) — felicidade sobe</button>
+   <button class="bigbtn alt" onclick="mayorAction('emprestimo')">🏦 Pegar empréstimo (💰 +3.000)</button>
+   <button class="bigbtn" onclick="renameCity()">✏️ Mudar nome da cidade</button>
+   <button class="bigbtn ghost" onclick="closeModal('mayor');openCities()">🗂️ Minhas cidades / nova cidade</button>
+   <button class="bigbtn ghost" onclick="closeModal('mayor')">Voltar pra cidade</button>`;
+  $('mayor').classList.add('open');
+  $('taxRange').oninput=e=>{S.tax=+e.target.value;$('taxVal').textContent=S.tax+'%';saveCurrent()};
+}
+window.mayorAction=a=>{
+  if(a==='festa'){if(S.money<300){toast('💸 Sem dinheiro pra festa!');return}
+    S.money-=300;fanfare();toast('🎉 Festa na praça! O povo tá feliz, Prefeito!');
+    for(let i=0;i<24;i++)particles.push({x:Math.random()*N,y:Math.random()*N,
+      t:Date.now()+i*60,dx:0,ic:['🎉','🎆','✨'][i%3]})}
+  if(a==='emprestimo'){S.money+=3000;toast('🏦 Empréstimo aprovado: +💰 3.000')}
+  updateHUD();saveCurrent();openMayor();
+};
+window.renameCity=()=>{const n=prompt('Nome da cidade:',S.name);
+  if(n&&n.trim()){S.name=n.trim().slice(0,24);updateHUD();saveCurrent();openMayor()}};
+$('btnMayor').onclick=openMayor;
+
+/* ===== botões de visão ===== */
+$('btnDay').onclick=()=>{night=!night;$('wrap').classList.toggle('night',night);
+  $('btnDay').textContent=night?'☀️':'🌙';beep(night?330:660,.12)};
+$('btnWaterView').onclick=()=>{view=view==='agua'?'normal':'agua';
+  $('btnWaterView').classList.toggle('on',view==='agua');
+  $('btnPowerView').classList.remove('on');
+  toast(view==='agua'?'💧 Rede de água: azul forte = com água':'Visão normal')};
+$('btnPowerView').onclick=()=>{view=view==='energia'?'normal':'energia';
+  $('btnPowerView').classList.toggle('on',view==='energia');
+  $('btnWaterView').classList.remove('on');
+  toast(view==='energia'?'⚡ Rede de energia: amarelo forte = com luz':'Visão normal')};
+$('btnPhoto').onclick=()=>{const a=document.createElement('a');
+  a.download=S.name.replace(/\s+/g,'-').toLowerCase()+'.png';
+  a.href=cv.toDataURL('image/png');a.click();toast('📸 Foto da cidade salva!')};
+
+/* ===== início ===== */
+function init(){
+  resize();
+  for(let i=0;i<5;i++)clouds.push({x:Math.random()*900,y:18+Math.random()*70,v:.14+Math.random()*.2});
+  const d=loadAll();
+  if(d.cities.length&&d.current>=0){S=d.cities[d.current]}
+  else{S=newCity();$('welcome').classList.add('open')}
+  renderCats();fitCam();simulate();updateHUD();draw();
+  setInterval(monthlyTick,9000);          // 1 mês a cada 9s
+  setInterval(()=>{simulate();updateHUD()},4000);
+}
+$('btnStart').onclick=()=>{S.name=($('welcomeName').value.trim()||'Cidade do Leandro').slice(0,24);
+  $('welcome').classList.remove('open');saveCurrent();updateHUD();
+  toast('🏛️ Boa gestão, Prefeito Leandro! Comece pela rua 🛣️')};
+init();
+</script>
+</body>
+</html>
